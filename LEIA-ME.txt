@@ -1,0 +1,78 @@
+==========================================================
+  SISTEMA PALCO - COMO GERAR O INSTALADOR
+==========================================================
+
+Esta pasta tem tudo para criar o programa instalavel do Sistema Palco
+para WINDOWS (.exe) e para MAC (.dmg).
+
+Importante: o instalador do Windows precisa ser gerado num computador
+Windows, e o do Mac num Mac. Se voce nao tiver um Mac, use a OPCAO B.
+
+----------------------------------------------------------
+OPCAO A - GERAR NO PROPRIO COMPUTADOR
+----------------------------------------------------------
+1. Instale o Node.js (gratuito), versao "LTS":
+   https://nodejs.org/pt-br/download
+   (so precisa fazer isso uma vez)
+
+2. WINDOWS: de dois cliques em  GERAR_INSTALADOR_WINDOWS.bat
+   MAC:     de dois cliques em  GERAR_INSTALADOR_MAC.command
+            (se o Mac bloquear: botao direito > Abrir > Abrir)
+
+3. Espere terminar (a primeira vez leva alguns minutos, precisa
+   de internet). A pasta "instaladores" abre sozinha com o arquivo:
+   - Windows:  Sistema-Palco-1.0.17-win.exe
+   - Mac:      Sistema-Palco-1.0.17-mac.dmg
+
+4. Esse arquivo e o que voce entrega para as pessoas instalarem.
+
+   Se no Windows aparecer "Cannot create symbolic link" ou
+   "O cliente nao tem o privilegio necessario": ative o Modo de
+   Desenvolvedor (Configuracoes > Privacidade e seguranca > Para
+   desenvolvedores > Modo de Desenvolvedor) ou clique com o botao
+   direito no .bat > "Executar como administrador".
+
+----------------------------------------------------------
+OPCAO B - GERAR OS DOIS NA NUVEM (GITHUB), SEM PRECISAR DE MAC
+----------------------------------------------------------
+1. Crie uma conta gratuita em https://github.com
+2. Crie um repositorio novo (pode ser privado) e envie todos os
+   arquivos desta pasta, incluindo a pasta oculta ".github".
+3. Abra a aba "Actions" do repositorio > "Gerar instaladores" >
+   "Run workflow".
+4. Em uns 10 minutos aparecem para baixar, no fim da pagina:
+   Instalador-Windows (.exe) e Instalador-macOS (.dmg).
+
+----------------------------------------------------------
+ATUALIZAR O SISTEMA DEPOIS
+----------------------------------------------------------
+Troque o arquivo  app/index.html  pela versao nova do sistema,
+aumente o numero "version" no package.json (ex.: 1.0.1) e gere
+o instalador de novo. Quem instalar por cima NAO perde as musicas.
+
+Para trocar o icone: substitua  build/icon.png  (1024 x 1024 px).
+
+----------------------------------------------------------
+AVISOS NA HORA DE INSTALAR (NORMAL)
+----------------------------------------------------------
+O programa nao tem "assinatura digital" (certificado pago), entao:
+
+- WINDOWS: pode aparecer "O Windows protegeu o computador".
+  Clique em "Mais informacoes" > "Executar assim mesmo".
+
+- MAC: pode aparecer "nao pode ser aberto porque e de um
+  desenvolvedor nao identificado". Abra o Finder > Aplicativos,
+  clique com o botao direito em "Sistema Palco" > Abrir > Abrir.
+  Se disser que o app esta "danificado", abra o Terminal e rode:
+    xattr -cr "/Applications/Sistema Palco.app"
+
+----------------------------------------------------------
+LEVAR AS MUSICAS PARA O PROGRAMA
+----------------------------------------------------------
+O programa comeca vazio. Para trazer as musicas que voce ja tem:
+1. Na versao antiga (navegador), clique em "SALVAR TUDO NO
+   COMPUTADOR". Isso gera o arquivo sistema_palco.html.
+2. No programa, entre com a senha e va no menu
+   Arquivo > Importar musicas de um arquivo salvo...
+3. Escolha o arquivo. Pronto.
+O mesmo vale para passar as musicas de um computador para outro.

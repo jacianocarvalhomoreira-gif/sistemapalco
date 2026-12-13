@@ -1,0 +1,2971 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DE PALCO - TELEPROMPTER 3 LINHAS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif !important;
+            font-weight: bold;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #000000;
+            color: #FFFFFF;
+            font-family: Arial, sans-serif !important;
+        }
+
+        body {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* TELA DE BLOQUEIO / CADASTRO DE SENHA */
+        #loginScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            border: 4px solid #00FF00;
+        }
+
+        #loginScreen h2 {
+            color: #00FF00;
+            font-size: 22px;
+            text-align: center;
+        }
+
+        #loginScreen p.subtitulo {
+            color: #888888;
+            font-size: 13px;
+            text-align: center;
+            margin-top: -8px;
+        }
+
+        #loginScreen input[type="password"] {
+            width: 320px;
+            padding: 12px;
+            font-size: 16px;
+            text-align: center;
+            border: 2px solid #00FF00;
+            background-color: #050505;
+            color: #FFFFFF;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        #loginScreen button {
+            width: 320px;
+            padding: 12px;
+            font-size: 16px;
+            background-color: #00FF00;
+            color: #000000;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        #loginScreen button:hover {
+            background-color: #FFFFFF;
+            box-shadow: 0 0 15px #00FF00;
+        }
+
+        /* MODAL DE EDIÇÃO / CRIAÇÃO DE MÚSICA OU REPERTÓRIO */
+        #modalEdicao, #modalRepertorio, #modalListaRepertorios {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* O EDITOR DE REPERTÓRIO FICA SEMPRE NA FRENTE DA LISTA DE REPERTÓRIOS */
+        #modalRepertorio {
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background-color: #050505;
+            border: 3px solid #00FF00;
+            border-radius: 8px;
+            width: 90vw;
+            max-width: 800px;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #00FF00;
+            padding-bottom: 8px;
+        }
+
+        .modal-header h3 {
+            color: #00FF00;
+            font-size: 16px;
+        }
+
+        .toolbar-edicao {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background-color: #111;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #333;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-edicao label {
+            font-size: 11px;
+            color: #00FF00;
+            width: 100%;
+            margin-bottom: 2px;
+        }
+
+        .btn-cor-branco { border-color: #FFFFFF !important; color: #FFFFFF !important; }
+        .btn-cor-branco:hover { background-color: #FFFFFF !important; color: #000 !important; }
+
+        .btn-cor-azul { border-color: #00FFFF !important; color: #00FFFF !important; }
+        .btn-cor-azul:hover { background-color: #00FFFF !important; color: #000 !important; }
+
+        .btn-cor-amarelo { border-color: #FFFF00 !important; color: #FFFF00 !important; }
+        .btn-cor-amarelo:hover { background-color: #FFFF00 !important; color: #000 !important; }
+
+        .btn-cor-vermelho { border-color: #FF0000 !important; color: #FF0000 !important; }
+        .btn-cor-vermelho:hover { background-color: #FF0000 !important; color: #FFF !important; }
+
+        .btn-cor-verde { border-color: #00FF00 !important; color: #00FF00 !important; }
+        .btn-cor-verde:hover { background-color: #00FF00 !important; color: #000 !important; }
+
+        .box {
+            border: 2px solid #00FF00;
+            border-radius: 6px;
+            padding: 8px;
+            background-color: #000000;
+            box-shadow: 0 0 8px rgba(0, 255, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            flex-shrink: 0;
+        }
+
+        h2 {
+            color: #00FF00;
+            text-align: center;
+            font-size: 13px;
+            flex-shrink: 0;
+            font-family: Arial, sans-serif !important;
+            margin-bottom: 0;
+        }
+
+        button, label.btn-upload {
+            background-color: #000000;
+            color: #FFFFFF;
+            border: 2px solid #00FF00;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease-in-out;
+            display: inline-block;
+            text-align: center;
+            flex-shrink: 0;
+            font-family: Arial, sans-serif !important;
+        }
+
+        button:hover, label.btn-upload:hover {
+            background-color: #00FF00;
+            color: #000000;
+            box-shadow: 0 0 10px #00FF00;
+        }
+
+        button.btn-danger {
+            border-color: #FF0000;
+            color: #FF0000;
+        }
+
+        button.btn-danger:hover, button.btn-danger.active {
+            background-color: #FF0000;
+            color: #FFFFFF;
+            box-shadow: 0 0 10px #FF0000;
+        }
+
+        button.btn-active {
+            background-color: #00FF00;
+            color: #000000;
+        }
+
+        #boxRepertorio button {
+            padding: 4px 6px;
+            font-size: 11px;
+            min-height: 0;
+            line-height: 1.2;
+        }
+
+        .nome-repertorio-atual {
+            color: #FFFFFF;
+            font-size: 10px;
+            font-family: Arial, sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            margin: 2px 0 4px;
+            line-height: 13px;
+            flex-shrink: 0;
+        }
+
+        .lista-repertorios {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #00FFFF;
+            border-radius: 4px;
+        }
+
+        .item-repertorio {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #222;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+        }
+
+        .item-repertorio:hover, .item-repertorio.atual {
+            background-color: rgba(0, 255, 255, 0.15);
+        }
+
+        .item-repertorio .nome-item {
+            flex: 1;
+            color: #FFF;
+            font-weight: bold;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .item-repertorio .info-item {
+            color: #888;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .item-repertorio.atual .nome-item::after {
+            content: '  ✔ EM USO';
+            color: #00FFFF;
+            font-size: 11px;
+        }
+
+        button.btn-blue {
+            border-color: #00FFFF;
+            color: #00FFFF;
+        }
+
+        button.btn-blue:hover, button.btn-blue.active {
+            background-color: #00FFFF;
+            color: #000000;
+            box-shadow: 0 0 10px #00FFFF;
+        }
+
+        button.btn-start {
+            background-color: #00FF00;
+            color: #000000;
+            font-size: 14px;
+            width: 100%;
+            padding: 8px;
+        }
+
+        .header-grid {
+            display: grid;
+            grid-template-columns: 180px 280px 1fr 1fr;
+            gap: 10px;
+            height: 110px;
+            flex-shrink: 0;
+        }
+
+        .logo-upload-area {
+            flex: 1;
+            border: 1px dashed #00FF00;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            background-color: #050505;
+        }
+
+        .logo-upload-area img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-placeholder {
+            font-size: 10px;
+            color: #00FF00;
+            text-align: center;
+            padding: 4px;
+            font-family: Arial, sans-serif !important;
+        }
+
+        .timer-display {
+            font-size: 28px;
+            text-align: center;
+            color: #FFFFFF;
+            margin: 2px 0;
+            letter-spacing: 2px;
+            flex-shrink: 0;
+            font-family: Arial, sans-serif !important;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: nowrap;
+            flex-shrink: 0;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 10px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .song-list {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #00FF00;
+            margin-top: 5px;
+        }
+
+        .song-item {
+            padding: 5px 8px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 5px;
+            user-select: none;
+            font-family: Arial, sans-serif !important;
+        }
+
+        .song-item.dragging {
+            opacity: 0.4;
+            border: 2px dashed #00FF00;
+        }
+
+        .song-item.drag-over {
+            border-top: 2px solid #00FF00;
+        }
+
+        .song-item-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            cursor: pointer;
+            font-family: Arial, sans-serif !important;
+        }
+
+        .song-item:hover, .song-item.active {
+            background-color: #00FF00;
+            color: #000000;
+        }
+
+        .btn-delete {
+            background-color: transparent;
+            border: 1px solid #FF0000;
+            color: #FF0000;
+            padding: 1px 5px;
+            font-size: 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: Arial, sans-serif !important;
+        }
+
+        .song-item:hover .btn-delete, .song-item.active .btn-delete {
+            border-color: #000000;
+            color: #000000;
+        }
+
+        .btn-delete:hover {
+            background-color: #FF0000 !important;
+            color: #FFFFFF !important;
+        }
+
+        .lyric-preview {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #333;
+            padding: 15px;
+            background-color: #050505;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .barra-auto {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .barra-auto button {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+
+        .barra-auto .btn-vel {
+            min-width: 34px;
+            padding: 5px 0;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .estado-auto {
+            display: inline-block;
+            min-width: 210px;
+            text-align: center;
+            padding: 6px 10px;
+            border: 2px solid #00FF00;
+            border-radius: 4px;
+            color: #00FF00;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #btnAuto.auto-ligado {
+            background-color: #00FF00;
+            color: #000;
+        }
+
+        #btnAuto.auto-pausado {
+            background-color: #FFFF00;
+            border-color: #FFFF00;
+            color: #000;
+        }
+
+        .vel-auto {
+            color: #FFF;
+            font-size: 11px;
+            font-family: Arial, sans-serif;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .progresso-auto {
+            flex: 1;
+            min-width: 80px;
+            height: 6px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        #barraProgressoAuto {
+            height: 100%;
+            width: 0%;
+            background: #00FF00;
+        }
+
+        .trecho-block {
+            border: 2px solid #333;
+            padding: 12px 15px;
+            border-radius: 6px;
+            width: 100%;
+            cursor: pointer;
+            background-color: #080808;
+            transition: all 0.2s ease;
+        }
+
+        .trecho-block.active {
+            border-color: #00FF00;
+            background-color: #002200;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.4);
+        }
+
+        .lyric-line {
+            font-size: 18px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: pre-wrap;
+            font-family: Arial, sans-serif !important;
+            padding: 2px 0;
+            text-align: center;
+        }
+
+        .lyric-line.linha-repertorio > div {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        input[type="text"], input[type="search"], textarea {
+            background-color: #000000;
+            color: #FFFFFF;
+            border: 2px solid #00FF00;
+            padding: 5px;
+            font-size: 12px;
+            border-radius: 4px;
+            width: 100%;
+            margin-bottom: 4px;
+            flex-shrink: 0;
+            resize: none;
+            font-family: Arial, sans-serif !important;
+        }
+
+        textarea {
+            height: 38px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .alerts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            height: 115px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE BLOQUEIO / CADASTRO DE SENHA -->
+    <div id="loginScreen">
+        <h2 id="tituloLogin">CRIE SUA SENHA DE ACESSO</h2>
+        <p class="subtitulo" id="subtituloLogin">PRIMEIRO ACESSO: DEFINA UMA SENHA PARA PROTEGER SEU SISTEMA</p>
+        <input type="password" id="senhaInput" placeholder="DIGITE A SENHA" onkeydown="verificarTeclaSenha(event)">
+        <input type="password" id="senhaConfirmInput" placeholder="CONFIRME A SENHA" onkeydown="verificarTeclaSenha(event)">
+        <button id="btnAcaoLogin" onclick="processarSenha()">CADASTRAR SENHA</button>
+        <p id="mensagemErro" style="color: #FF0000; font-size: 12px; display: none;"></p>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO / CRIAÇÃO DE MÚSICA -->
+    <div id="modalEdicao">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTituloMusica">EDITAR MÚSICA</h3>
+                <button onclick="fecharModalEdicao()" class="btn-danger" style="padding: 2px 8px;">X</button>
+            </div>
+            <div id="containerNomeCriacao" style="display:none; flex-direction:column; gap:4px;">
+                <label style="font-size:11px; color:#00FF00;">NOME DA MÚSICA:</label>
+                <input type="text" id="inputNomeNovaMusica" placeholder="DIGITE O NOME DA MÚSICA">
+            </div>
+            <div class="toolbar-edicao">
+                <label>SELECIONE O TRECHO NA CAIXA ABAIXO E CLIQUE NA COR DESEJADA:</label>
+                <button onclick="aplicarCorEdicao('#FFFFFF')" class="btn-cor-branco">BRANCO</button>
+                <button onclick="aplicarCorEdicao('#00FFFF')" class="btn-cor-azul">AZUL</button>
+                <button onclick="aplicarCorEdicao('#FFFF00')" class="btn-cor-amarelo">AMARELO</button>
+                <button onclick="aplicarCorEdicao('#FF0000')" class="btn-cor-vermelho">VERMELHO</button>
+                <button onclick="aplicarCorEdicao('#00FF00')" class="btn-cor-verde">VERDE</button>
+            </div>
+            <div id="textareaEdicao" contenteditable="true" onpaste="tratarColagem(event)" style="flex:1; width:100%; background-color:#000; color:#FFF; border:2px solid #00FF00; padding:10px; font-size:14px; overflow-y:auto; outline:none; white-space:pre-wrap; line-height:1.4;"></div>
+            <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+                <button onclick="fecharModalEdicao()">CANCELAR</button>
+                <button onclick="salvarEdicaoMusica()" class="btn-active" style="background-color: #00FF00; color: #000;">SALVAR ALTERAÇÕES</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO DE REPERTÓRIO -->
+    <div id="modalRepertorio">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color: #00FFFF;" id="tituloModalRepertorio">EDITAR REPERTÓRIO</h3>
+                <button onclick="fecharModalRepertorio()" class="btn-danger" style="padding: 2px 8px;">X</button>
+            </div>
+            <input type="text" id="inputNomeRepertorio" placeholder="NOME DO REPERTÓRIO (EX.: SHOW SERTANEJO, CASAMENTO, FESTA)" style="border-color: #00FFFF; font-size: 14px; padding: 8px;">
+            <div class="toolbar-edicao">
+                <label>SELECIONE O TRECHO DO REPERTÓRIO E CLIQUE NA COR DESEJADA:</label>
+                <button onclick="aplicarCorRepertorio('#FFFFFF')" class="btn-cor-branco">BRANCO</button>
+                <button onclick="aplicarCorRepertorio('#00FFFF')" class="btn-cor-azul">AZUL</button>
+                <button onclick="aplicarCorRepertorio('#FFFF00')" class="btn-cor-amarelo">AMARELO</button>
+                <button onclick="aplicarCorRepertorio('#FF0000')" class="btn-cor-vermelho">VERMELHO</button>
+                <button onclick="aplicarCorRepertorio('#00FF00')" class="btn-cor-verde">VERDE</button>
+            </div>
+            <div id="textareaRepertorio" contenteditable="true" onpaste="tratarColagem(event)" style="flex:1; width:100%; background-color:#000; color:#FFF; border:2px solid #00FFFF; padding:10px; font-size:14px; overflow-y:auto; outline:none; white-space:pre-wrap; line-height:1.4;"></div>
+            <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+                <button onclick="fecharModalRepertorio()">CANCELAR</button>
+                <button onclick="salvarEdicaoRepertorio()" class="btn-blue" style="background-color: #00FFFF; color: #000;">SALVAR REPERTÓRIO</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalListaRepertorios">
+        <div class="modal-content" style="border-color: #00FFFF; max-width: 640px;">
+            <div class="modal-header">
+                <h3 style="color: #00FFFF;">REPERTÓRIOS SALVOS</h3>
+                <button onclick="fecharListaRepertorios()" class="btn-danger" style="padding: 2px 8px;">X</button>
+            </div>
+            <input type="search" id="pesquisaRepertorio" placeholder="🔍 DIGITE O NOME DO REPERTÓRIO" autocomplete="off" spellcheck="false"
+                   style="border-color: #00FFFF; font-size: 16px; padding: 10px;"
+                   oninput="renderizarListaRepertorios()" onkeydown="teclaPesquisaRepertorio(event)">
+            <ul class="lista-repertorios" id="listaRepertoriosEl"></ul>
+            <div class="modal-footer" style="display:flex; justify-content:space-between; gap:8px;">
+                <button onclick="novoRepertorio()" class="btn-blue" style="background-color: #00FFFF; color: #000;">+ NOVO REPERTÓRIO</button>
+                <button onclick="fecharListaRepertorios()">FECHAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-grid">
+        <div class="box">
+            <h2>LOGO DA BANDA</h2>
+            <label class="logo-upload-area" title="Clique para selecionar a imagem do logo">
+                <input type="file" id="logoInput" accept="image/*" onchange="carregarLogo(event)">
+                <div id="logoPreview" class="logo-placeholder">+ CARREGAR LOGO</div>
+            </label>
+        </div>
+
+        <div class="box" id="boxRepertorio" style="border-color: #00FFFF;">
+            <h2 style="color: #00FFFF;">REPERTÓRIO</h2>
+            <div class="nome-repertorio-atual" id="nomeRepertorioAtual">NENHUM REPERTÓRIO</div>
+            <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+                <button onclick="abrirListaRepertorios()" class="btn-blue" style="flex: 1;">🔍 BUSCAR</button>
+                <button onclick="abrirModalRepertorio()" class="btn-blue" style="flex: 1;">✏️ EDITAR</button>
+            </div>
+            <button id="btnRepertorio" class="btn-blue" onclick="toggleExibirRepertorio()">EXIBIR REPERTÓRIO NA TELA 2</button>
+        </div>
+
+        <div class="box">
+            <h2>TEMPO DE SHOW</h2>
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            <div class="controls-row">
+                <button onclick="iniciarCronometro()">INICIAR</button>
+                <button onclick="pararCronometro()">PARAR</button>
+                <button onclick="zerarCronometro()">ZERAR</button>
+            </div>
+        </div>
+
+        <div class="box" style="justify-content: center; gap: 6px;">
+            <button class="btn-start" onclick="abrirSegundaTela()">ABRIR TELA APRESENTAÇÃO</button>
+            <button onclick="salvarOffline()">SALVAR TUDO NO COMPUTADOR</button>
+            <button onclick="alterarSenhaCliente()" style="border-color: #FFFF00; color: #FFFF00; font-size: 10px;">ALTERAR SENHA</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="box">
+            <h2>MÚSICAS</h2>
+            <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+                <button onclick="abrirCriarMusica()" style="width: 100%; border-color: #00FF00; color: #00FF00;">CRIAR MÚSICA</button>
+            </div>
+            <input type="search" id="pesquisaMusica" placeholder="🔍 PESQUISAR MÚSICA (CTRL+F)" autocomplete="off" spellcheck="false"
+                   oninput="aplicarFiltroMusicas()" onkeydown="teclaPesquisaMusica(event)">
+            
+            <ul class="song-list" id="songList"><li style="color: #888; padding: 10px; font-size: 11px; text-align: center; font-family: Arial, sans-serif;">NENHUMA MÚSICA CADASTRADA</li></ul>
+        </div>
+
+        <div class="box">
+            <div class="box-header">
+                <h2>LETRA DA MÚSICA / REPERTÓRIO (CLIQUE NUM BLOCO PARA PULAR PARA ELE)<br><span style="color:#888; font-size:10px;">ESPAÇO: ROLAR / PAUSAR &nbsp;|&nbsp; + / −: VELOCIDADE &nbsp;|&nbsp; SETA ⬆️: ADIANTAR / ⬇️: VOLTAR &nbsp;|&nbsp; MÚSICA ANTERIOR / PRÓXIMA: PAGE UP / PAGE DOWN, CTRL + ⬆️⬇️ (WINDOWS) OU COMMAND + ⬆️⬇️ (MAC)</span></h2>
+            </div>
+            <div class="barra-auto">
+                <span id="btnAuto" class="estado-auto" onclick="pausarOuContinuarAuto()" title="Clique ou aperte ESPAÇO para rolar / pausar">⏸ PAUSADO</span>
+                <button class="btn-vel" onclick="mudarVelocidade(-1)" title="Mais devagar (tecla −)">−</button>
+                <span class="vel-auto" id="velocidadeAuto"></span>
+                <button class="btn-vel" onclick="mudarVelocidade(1)" title="Mais rápido (tecla +)">+</button>
+                <button class="btn-vel" onclick="mudarTamanhoLetra(-1)" title="Letra menor no telão">A−</button>
+                <span class="vel-auto" id="tamanhoLetraAuto" style="min-width: 90px;"></span>
+                <button class="btn-vel" onclick="mudarTamanhoLetra(1)" title="Letra maior no telão">A+</button>
+                <div class="progresso-auto"><div id="barraProgressoAuto"></div></div>
+            </div>
+            <div class="lyric-preview" id="lyricDisplay">
+                <div class="trecho-block active"><div class="lyric-line">SELECIONE UMA MÚSICA OU O REPERTÓRIO AO LADO</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alerts-grid">
+        <div class="box">
+            <h2>AVISO DE AUTORIDADES / PREFEITOS</h2>
+            <textarea id="prefeitoText" placeholder="DIGITE O TEXTO DO AVISO (ENTER PARA PULAR LINHA)" oninput="atualizarAvisoDigitando()"></textarea>
+            <div class="controls-row">
+                <button id="btnPrefeito" onclick="toggleAvisoPrefeito()">ATIVAR / DESATIVAR AVISO</button>
+            </div>
+        </div>
+
+        <div class="box" style="border-color: #FF0000;">
+            <h2 style="color: #FF0000;">BOTÃO DE EMERGÊNCIA</h2>
+            <textarea id="emergenciaText" placeholder="DIGITE O TEXTO DE EMERGÊNCIA (ENTER PARA PULAR LINHA)" oninput="atualizarEmergenciaDigitando()">ATENÇÃO: AVISO DE EMERGÊNCIA!</textarea>
+            <div class="controls-row">
+                <button id="btnEmergencia" class="btn-danger" onclick="toggleEmergencia()">ATIVAR / DESATIVAR EMERGÊNCIA</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* NO PROGRAMA INSTALADO (WINDOWS/MAC), AS MENSAGENS USAM A JANELA NATIVA DO SISTEMA.
+           ISSO EVITA O TECLADO "TRAVAR" DEPOIS DE UM AVISO. NO NAVEGADOR NADA MUDA. */
+        if (window.palcoNativo) {
+            window.alert = (mensagem) => { window.palcoNativo.alerta(mensagem); };
+            window.confirm = (mensagem) => window.palcoNativo.confirmar(mensagem);
+        }
+    </script>
+    <script>
+        function verificarSenhaInicial() {
+            const senhaSalva = localStorage.getItem('palco_senha_cliente');
+            const titulo = document.getElementById('tituloLogin');
+            const subtitulo = document.getElementById('subtituloLogin');
+            const inputConfirm = document.getElementById('senhaConfirmInput');
+            const btnAcao = document.getElementById('btnAcaoLogin');
+
+            if (!senhaSalva) {
+                titulo.innerText = "CRIE SUA SENHA DE ACESSO";
+                subtitulo.innerText = "PRIMEIRO ACESSO: DEFINA UMA SENHA PARA PROTEGER SEU SISTEMA";
+                inputConfirm.style.display = "block";
+                btnAcao.innerText = "CADASTRAR SENHA";
+            } else {
+                titulo.innerText = "SISTEMA PROTEGIDO - INSIRA SUA SENHA";
+                subtitulo.innerText = "DIGITE A SENHA QUE VOCÊ CADASTROU";
+                inputConfirm.style.display = "none";
+                btnAcao.innerText = "LIBERAR ACESSO";
+            }
+        }
+
+        function processarSenha() {
+            const senhaSalva = localStorage.getItem('palco_senha_cliente');
+            const inputSenha = document.getElementById('senhaInput').value;
+            const inputConfirm = document.getElementById('senhaConfirmInput').value;
+            const erroEl = document.getElementById('mensagemErro');
+
+            erroEl.style.display = 'none';
+
+            if (!senhaSalva) {
+                if (!inputSenha) {
+                    erroEl.innerText = "POR FAVOR, DIGITE UMA SENHA!";
+                    erroEl.style.display = 'block';
+                    return;
+                }
+                if (inputSenha !== inputConfirm) {
+                    erroEl.innerText = "AS SENHAS NÃO CONFEREM!";
+                    erroEl.style.display = 'block';
+                    return;
+                }
+                localStorage.setItem('palco_senha_cliente', inputSenha);
+                document.getElementById('loginScreen').style.display = 'none';
+                alert("SENHA CADASTRADA COM SUCESSO!");
+            } else {
+                if (inputSenha === senhaSalva) {
+                    document.getElementById('loginScreen').style.display = 'none';
+                } else {
+                    erroEl.innerText = "SENHA INCORRETA!";
+                    erroEl.style.display = 'block';
+                }
+            }
+        }
+
+        function verificarTeclaSenha(event) {
+            if (event.key === 'Enter') {
+                processarSenha();
+            }
+        }
+
+        function alterarSenhaCliente() {
+            if (confirm("DESEJA REDEFINIR A SUA SENHA DE ACESSO?")) {
+                localStorage.removeItem('palco_senha_cliente');
+                document.getElementById('senhaInput').value = '';
+                document.getElementById('senhaConfirmInput').value = '';
+                verificarSenhaInicial();
+                document.getElementById('loginScreen').style.display = 'flex';
+            }
+        }
+
+        let cronometro;
+        let segundos = 0;
+        let rodando = false;
+        let segundaJanela = null;
+        let listaMusicas = {};
+        let listaNomes = [];
+        let indiceAtual = -1;
+        let musicaAtual = "";
+        let trechosMusicaAtual = [];
+        let indiceTrechoAtual = 0;
+        let avisoPrefeitoAtual = "";
+        let emAvisoPrefeito = false;
+        let emEmergencia = false;
+        let elementoArrastado = null;
+        let logoBandaData = "";
+        let repertorioHtml = "<div><br></div>";
+        let listaRepertorios = {};          // NOME -> HTML DO REPERTÓRIO
+        let repertorioAtualNome = '';       // NOME DO REPERTÓRIO EM USO
+        let repertorioEmEdicao = null;      // NOME DO QUE ESTÁ NO EDITOR (null = NOVO)
+        let exibindoRepertorio = false;
+        let musicaEmEdicao = "";
+        let modoCriacao = false;
+
+        const canal = new BroadcastChannel('canal_palco');
+
+        canal.onmessage = function(e) {
+            if (e.data && e.data.tipo === 'PEDIR_ESTADO') {
+                enviarEstadoParaSegundaTela();
+            } else if (e.data && e.data.tipo === 'ALTURAS_ROLAGEM' && typeof chaveLinhasAuto === 'function' && e.data.chave === chaveLinhasAuto()) {
+                const pos = posAtualAuto();          // GUARDA ONDE ESTÁ, TROCA OS PESOS E SEGUE DO MESMO PONTO
+                pesosAuto = e.data.pesos;
+                pesosChave = e.data.chave;
+                recalcularSomasPesos();
+                fixarPosAuto(pos);
+                enviarEstadoParaSegundaTela();
+            }
+        };
+
+        function escaparHtml(txt) {
+            return String(txt)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function tratarColagem(e) {
+            e.preventDefault();
+            const textoPuro = (e.clipboardData || window.clipboardData).getData('text');
+            
+            const selection = window.getSelection();
+            if (!selection.rangeCount) return;
+            selection.deleteFromDocument();
+            
+            const linhas = textoPuro.replace(/\r\n/g, '\n').split('\n');
+            const frag = document.createDocumentFragment();
+            
+            linhas.forEach((linha) => {
+                const div = document.createElement('div');
+                if (linha === '') {
+                    div.innerHTML = '<br>';
+                } else {
+                    div.textContent = linha;
+                }
+                frag.appendChild(div);
+            });
+            
+            selection.getRangeAt(0).insertNode(frag);
+            selection.collapseToEnd();
+        }
+
+        function abrirCriarMusica() {
+            modoCriacao = true;
+            musicaEmEdicao = "";
+            document.getElementById('modalTituloMusica').innerText = "CRIAR NOVA MÚSICA";
+            document.getElementById('containerNomeCriacao').style.display = "flex";
+            document.getElementById('inputNomeNovaMusica').value = "";
+            document.getElementById('textareaEdicao').innerHTML = "<div><br></div>";
+            document.getElementById('modalEdicao').style.display = 'flex';
+        }
+
+        function abrirModalEdicao(nome) {
+            modoCriacao = false;
+            musicaEmEdicao = nome;
+            document.getElementById('modalTituloMusica').innerText = "EDITAR MÚSICA: " + nome;
+            document.getElementById('containerNomeCriacao').style.display = "none";
+            
+            let conteudo = listaMusicas[nome] || "<div><br></div>";
+            document.getElementById('textareaEdicao').innerHTML = canonizarHtml(conteudo);
+            document.getElementById('modalEdicao').style.display = 'flex';
+        }
+
+        function fecharModalEdicao() {
+            document.getElementById('modalEdicao').style.display = 'none';
+            musicaEmEdicao = "";
+            modoCriacao = false;
+        }
+
+        /* REGRAVA O CONTEÚDO EXATAMENTE COMO APARECE NO EDITOR: CADA LINHA VIRA UM <div>, LINHA VAZIA VIRA <div><br></div> */
+        function canonizarHtml(htmlConteudo) {
+            const linhas = extrairLinhasDoHtml(htmlConteudo);
+            while (linhas.length > 0 && linhaSemLetras(linhas[linhas.length - 1]) && linhas[linhas.length - 1] === '') {
+                linhas.pop();
+            }
+            if (linhas.length === 0) return '<div><br></div>';
+            return linhas.map(l => `<div>${l === '' ? '<br>' : l}</div>`).join('');
+        }
+
+        /* PINTA SÓ O TEXTO SELECIONADO, SEM QUEBRAR NEM CRIAR LINHAS */
+        function pintarSelecao(editor, corHex, msgSemSelecao) {
+            // GUARDA A POSIÇÃO DA ROLAGEM DO EDITOR (E DA JANELA EM VOLTA) PARA NÃO VOLTAR AO INÍCIO
+            const rolagens = [];
+            for (let el = editor; el; el = el.parentElement) {
+                if (el.scrollTop || el.scrollLeft) rolagens.push([el, el.scrollTop, el.scrollLeft]);
+            }
+            const selecao = window.getSelection();
+            if (!selecao.rangeCount || selecao.isCollapsed) {
+                alert(msgSemSelecao);
+                return;
+            }
+            const range = selecao.getRangeAt(0);
+            if (!editor.contains(range.commonAncestorContainer)) {
+                alert(msgSemSelecao);
+                return;
+            }
+
+            const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+            const textos = [];
+            while (walker.nextNode()) {
+                if (range.intersectsNode(walker.currentNode)) textos.push(walker.currentNode);
+            }
+
+            let ultimoPintado = null;
+            textos.forEach(no => {
+                let alvo = no;
+                let inicio = 0;
+                let fim = no.length;
+                if (no === range.startContainer) inicio = range.startOffset;
+                if (no === range.endContainer) fim = range.endOffset;
+                if (inicio >= fim) return;
+                if (fim < alvo.length) alvo.splitText(fim);
+                if (inicio > 0) alvo = alvo.splitText(inicio);
+                if (alvo.textContent === '') return;
+
+                const pai = alvo.parentNode;
+                if (pai.tagName === 'SPAN' && pai.childNodes.length === 1) {
+                    pai.style.color = corHex;
+                } else {
+                    const span = document.createElement('span');
+                    span.style.color = corHex;
+                    pai.insertBefore(span, alvo);
+                    span.appendChild(alvo);
+                }
+                ultimoPintado = alvo;
+            });
+
+            // DEIXA O CURSOR NO FIM DO TRECHO PINTADO E VOLTA A ROLAGEM PARA ONDE ESTAVA
+            editor.focus({ preventScroll: true });
+            selecao.removeAllRanges();
+            if (ultimoPintado) {
+                const cursor = document.createRange();
+                cursor.setStart(ultimoPintado, ultimoPintado.length);
+                cursor.collapse(true);
+                selecao.addRange(cursor);
+            }
+            rolagens.forEach(([el, topo, esquerda]) => { el.scrollTop = topo; el.scrollLeft = esquerda; });
+        }
+
+        /* CONSERTA CONTEÚDO ANTIGO: TIRA LINHAS VAZIAS "FANTASMAS" E COR QUE ENGLOBAVA VÁRIAS LINHAS */
+        function normalizarHtmlEditor(htmlConteudo) {
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlConteudo || '';
+            const ehBloco = (n) => n.nodeType === Node.ELEMENT_NODE && (n.tagName === 'DIV' || n.tagName === 'P');
+
+            for (let seguranca = 0; seguranca < 5000; seguranca++) {
+                const embrulho = Array.from(temp.querySelectorAll('*')).find(el =>
+                    !['DIV', 'P', 'BR'].includes(el.tagName) && el.querySelector('div, p'));
+                if (!embrulho) break;
+                const frag = document.createDocumentFragment();
+                Array.from(embrulho.childNodes).forEach(filho => {
+                    if (ehBloco(filho)) {
+                        const copia = embrulho.cloneNode(false);
+                        while (filho.firstChild) copia.appendChild(filho.firstChild);
+                        filho.appendChild(copia);
+                        frag.appendChild(filho);
+                    } else {
+                        const copia = embrulho.cloneNode(false);
+                        copia.appendChild(filho);
+                        frag.appendChild(copia);
+                    }
+                });
+                embrulho.replaceWith(frag);
+            }
+
+            // SPANS VAZIOS (SEM TEXTO E SEM QUEBRA)
+            temp.querySelectorAll('span').forEach(sp => {
+                if (sp.textContent === '' && !sp.querySelector('br')) sp.remove();
+            });
+            // LINHAS FANTASMAS: BLOCO SEM TEXTO E SEM <br> (LINHA VAZIA DE VERDADE SEMPRE TEM <br>)
+            // (SÓ APAGA QUANDO ESTÁ ENTRE OUTRAS LINHAS; SE ESTIVER ENCOSTADA EM TEXTO SOLTO, APAGAR JUNTARIA DUAS LINHAS)
+            const ehBlocoOuNada = (n) => !n || ehBloco(n);
+            Array.from(temp.querySelectorAll('div, p')).reverse().forEach(d => {
+                if (d.textContent === '' && !d.querySelector('br') &&
+                    ehBlocoOuNada(d.previousSibling) && ehBlocoOuNada(d.nextSibling)) {
+                    d.remove();
+                }
+            });
+
+            return temp.innerHTML;
+        }
+
+        function aplicarCorEdicao(corHex) {
+            pintarSelecao(document.getElementById('textareaEdicao'), corHex,
+                "SELECIONE UM TRECHO DA MÚSICA NA CAIXA DE TEXTO ANTES DE CLICAR NA COR!");
+        }
+
+        function salvarEdicaoMusica() {
+            const editor = document.getElementById('textareaEdicao');
+            const htmlFilhos = canonizarHtml(editor.innerHTML);
+
+            if (modoCriacao) {
+                const nomeNova = document.getElementById('inputNomeNovaMusica').value.trim();
+                if (!nomeNova) {
+                    alert("DIGITE O NOME DA MÚSICA!");
+                    return;
+                }
+                if (listaNomes.some(n => n.toUpperCase() === nomeNova.toUpperCase())) {
+                    alert("JÁ EXISTE UMA MÚSICA COM ESSE NOME NA LISTA!");
+                    return;
+                }
+                listaMusicas[nomeNova] = htmlFilhos;
+                listaNomes.push(nomeNova);
+                musicaEmEdicao = nomeNova;
+            } else {
+                if (!musicaEmEdicao) return;
+                listaMusicas[musicaEmEdicao] = htmlFilhos;
+            }
+
+            salvarNoStorage();
+            renderizarLista();
+
+            const idxSalva = listaNomes.indexOf(musicaEmEdicao);
+            if (idxSalva >= 0) {
+                selecionarPorIndice(idxSalva);
+            }
+
+            fecharModalEdicao();
+            alert("MÚSICA SALVA COM SUCESSO!");
+        }
+
+        function repertorioVazio(html) {
+            return !html || canonizarHtml(html) === '<div><br></div>';
+        }
+
+        function atualizarNomeRepertorioNaTela() {
+            const el = document.getElementById('nomeRepertorioAtual');
+            if (!el) return;
+            el.textContent = repertorioAtualNome ? '▶ ' + repertorioAtualNome : 'NENHUM REPERTÓRIO';
+            el.title = repertorioAtualNome;
+        }
+
+        /* LIMPA UM TEXTO PARA COMPARAR NOMES: SEM ACENTO, MAIÚSCULO, SÓ LETRAS E NÚMEROS */
+        function limparParaComparar(txt) {
+            return String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+                .replace(/[^A-Z0-9]+/g, ' ').trim();
+        }
+
+        /* TIRA A NUMERAÇÃO DO COMEÇO DA LINHA DO REPERTÓRIO ("1.", "01 -", "2)" ...) */
+        function tirarNumeracao(txt) {
+            return String(txt || '').replace(/^\s*\d{1,3}\s*[.\-)–—:ºª°]+\s*/, '');
+        }
+
+        /* ACHA QUAL MÚSICA CADASTRADA CORRESPONDE A UMA LINHA DO REPERTÓRIO */
+        function acharMusicaDaLinha(linhaTexto, nomesLivres) {
+            const L = limparParaComparar(tirarNumeracao(linhaTexto));
+            if (!L) return null;
+            const cand = nomesLivres.map(nome => ({ nome, N: limparParaComparar(nome) })).filter(c => c.N);
+
+            // 1) NOME IGUAL
+            let achou = cand.find(c => c.N === L);
+            if (achou) return achou.nome;
+
+            // 2) LINHA COMEÇA COM O NOME DA MÚSICA (EX.: "EVIDENCIAS - CHITAOZINHO E XORORO")
+            let lista = cand.filter(c => L.startsWith(c.N + ' ')).sort((a, b) => b.N.length - a.N.length);
+            if (lista.length) return lista[0].nome;
+
+            // 3) NOME DA MÚSICA COMEÇA COM A LINHA (EX.: MÚSICA "EVIDENCIAS AO VIVO", LINHA "EVIDENCIAS")
+            lista = cand.filter(c => c.N.startsWith(L + ' ')).sort((a, b) => a.N.length - b.N.length);
+            if (lista.length) return lista[0].nome;
+
+            // 4) NOME DA MÚSICA APARECE COMO PALAVRAS INTEIRAS NA LINHA
+            lista = cand.filter(c => c.N.length >= 4 && (' ' + L + ' ').includes(' ' + c.N + ' '))
+                        .sort((a, b) => b.N.length - a.N.length);
+            if (lista.length) return lista[0].nome;
+
+            return null;
+        }
+
+        /* REORGANIZA A LISTA DE MÚSICAS NA SEQUÊNCIA DO REPERTÓRIO; AS QUE NÃO ESTÃO NELE VÃO PARA O FINAL */
+        function ordenarMusicasPeloRepertorio(htmlRepertorio) {
+            if (!listaNomes.length || repertorioVazio(htmlRepertorio)) return null;
+
+            const linhas = extrairLinhasDoHtml(htmlRepertorio).map(l => {
+                const d = document.createElement('div');
+                d.innerHTML = l;
+                return d.textContent.trim();
+            }).filter(t => /[\p{L}\p{N}]/u.test(t));
+
+            const livres = listaNomes.slice();
+            const naOrdem = [];
+            const naoEncontradas = [];
+
+            linhas.forEach(t => {
+                const nome = acharMusicaDaLinha(t, livres);
+                if (nome) {
+                    naOrdem.push(nome);
+                    livres.splice(livres.indexOf(nome), 1);
+                } else {
+                    naoEncontradas.push(tirarNumeracao(t));
+                }
+            });
+
+            const musicaSelecionada = indiceAtual >= 0 ? listaNomes[indiceAtual] : null;
+            listaNomes = naOrdem.concat(livres);
+            if (musicaSelecionada) indiceAtual = listaNomes.indexOf(musicaSelecionada);
+            renderizarLista();
+
+            return { organizadas: naOrdem.length, naoEncontradas };
+        }
+
+        function usarRepertorio(nome) {
+            repertorioAtualNome = nome || '';
+            repertorioHtml = nome && listaRepertorios[nome] ? listaRepertorios[nome] : "<div><br></div>";
+            atualizarNomeRepertorioNaTela();
+
+            // REORGANIZA A LISTA DE MÚSICAS NA SEQUÊNCIA DO REPERTÓRIO, SEM MOSTRAR AVISO
+            if (nome) ordenarMusicasPeloRepertorio(repertorioHtml);
+            salvarNoStorage();
+
+            if (exibindoRepertorio) {
+                if (repertorioVazio(repertorioHtml)) {
+                    toggleExibirRepertorio();
+                } else {
+                    trechosMusicaAtual = processarRepertorioEmBlocos(repertorioHtml);
+                    indiceTrechoAtual = 0;
+                    renderizarTrechos();
+                }
+            }
+        }
+
+        /* ABRE O EDITOR: SEM NOME = NOVO REPERTÓRIO */
+        function abrirEditorRepertorio(nome) {
+            repertorioEmEdicao = nome || null;
+            document.getElementById('tituloModalRepertorio').innerText = nome ? 'EDITAR REPERTÓRIO' : 'NOVO REPERTÓRIO';
+            document.getElementById('inputNomeRepertorio').value = nome || '';
+            document.getElementById('textareaRepertorio').innerHTML = canonizarHtml(nome ? listaRepertorios[nome] : '');
+            document.getElementById('modalRepertorio').style.display = 'flex';
+            if (!nome) document.getElementById('inputNomeRepertorio').focus();
+        }
+
+        function abrirModalRepertorio() {
+            abrirEditorRepertorio(repertorioAtualNome && listaRepertorios[repertorioAtualNome] !== undefined ? repertorioAtualNome : null);
+        }
+
+        function fecharModalRepertorio() {
+            document.getElementById('modalRepertorio').style.display = 'none';
+            repertorioEmEdicao = null;
+        }
+
+        function aplicarCorRepertorio(corHex) {
+            pintarSelecao(document.getElementById('textareaRepertorio'), corHex,
+                "SELECIONE UM TRECHO DO REPERTÓRIO NA CAIXA DE TEXTO ANTES DE CLICAR NA COR!");
+        }
+
+        function salvarEdicaoRepertorio() {
+            const nome = document.getElementById('inputNomeRepertorio').value.trim();
+            if (!nome) {
+                alert("DIGITE UM NOME PARA O REPERTÓRIO!");
+                return;
+            }
+            if (Object.keys(listaRepertorios).some(k => k !== repertorioEmEdicao && k.toUpperCase() === nome.toUpperCase())) {
+                alert(`JÁ EXISTE UM REPERTÓRIO CHAMADO "${nome}". ESCOLHA OUTRO NOME.`);
+                return;
+            }
+
+            const editor = document.getElementById('textareaRepertorio');
+            const htmlFilhos = canonizarHtml(editor.innerHTML);
+
+            if (repertorioEmEdicao && repertorioEmEdicao !== nome) {
+                delete listaRepertorios[repertorioEmEdicao];
+            }
+            listaRepertorios[nome] = htmlFilhos;
+
+            fecharModalRepertorio();
+            usarRepertorio(nome);
+            if (document.getElementById('modalListaRepertorios').style.display === 'flex') {
+                renderizarListaRepertorios();
+            }
+            alert("REPERTÓRIO SALVO COM SUCESSO!");
+        }
+
+        /* ---------- LISTA / BUSCA DE REPERTÓRIOS ---------- */
+        function nomesRepertoriosOrdenados() {
+            return Object.keys(listaRepertorios).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        }
+
+        function abrirListaRepertorios() {
+            const campo = document.getElementById('pesquisaRepertorio');
+            campo.value = '';
+            renderizarListaRepertorios();
+            document.getElementById('modalListaRepertorios').style.display = 'flex';
+            campo.focus();
+        }
+
+        function fecharListaRepertorios() {
+            document.getElementById('modalListaRepertorios').style.display = 'none';
+        }
+
+        function contarMusicasRepertorio(html) {
+            return extrairLinhasDoHtml(html).filter(l => !linhaSemLetras(l)).length;
+        }
+
+        function renderizarListaRepertorios() {
+            const ul = document.getElementById('listaRepertoriosEl');
+            const termo = normalizarBusca(document.getElementById('pesquisaRepertorio').value);
+            ul.innerHTML = '';
+
+            const nomes = nomesRepertoriosOrdenados().filter(n => termo === '' || normalizarBusca(n).includes(termo));
+
+            if (nomes.length === 0) {
+                const li = document.createElement('li');
+                li.style.cssText = 'color: #888; padding: 16px; font-size: 12px; text-align: center; font-family: Arial, sans-serif;';
+                li.textContent = Object.keys(listaRepertorios).length === 0
+                    ? 'NENHUM REPERTÓRIO SALVO. CLIQUE EM "+ NOVO REPERTÓRIO".'
+                    : 'NENHUM REPERTÓRIO ENCONTRADO';
+                ul.appendChild(li);
+                return;
+            }
+
+            nomes.forEach(nome => {
+                const li = document.createElement('li');
+                li.className = 'item-repertorio' + (nome === repertorioAtualNome ? ' atual' : '');
+                li.dataset.nome = nome;
+                li.title = 'Clique para usar este repertório';
+                li.onclick = () => escolherRepertorio(nome);
+
+                const spanNome = document.createElement('span');
+                spanNome.className = 'nome-item';
+                spanNome.textContent = nome;
+
+                const spanInfo = document.createElement('span');
+                spanInfo.className = 'info-item';
+                const qtd = contarMusicasRepertorio(listaRepertorios[nome]);
+                spanInfo.textContent = qtd + (qtd === 1 ? ' LINHA' : ' LINHAS');
+
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'btn-blue';
+                btnEdit.style.padding = '2px 8px';
+                btnEdit.textContent = '✏️';
+                btnEdit.title = 'Editar repertório';
+                btnEdit.onclick = (e) => { e.stopPropagation(); abrirEditorRepertorio(nome); };
+
+                const btnDel = document.createElement('button');
+                btnDel.className = 'btn-danger';
+                btnDel.style.padding = '2px 8px';
+                btnDel.textContent = 'X';
+                btnDel.title = 'Excluir repertório';
+                btnDel.onclick = (e) => { e.stopPropagation(); excluirRepertorio(nome); };
+
+                li.appendChild(spanNome);
+                li.appendChild(spanInfo);
+                li.appendChild(btnEdit);
+                li.appendChild(btnDel);
+                ul.appendChild(li);
+            });
+        }
+
+        function escolherRepertorio(nome) {
+            usarRepertorio(nome);
+            fecharListaRepertorios();
+        }
+
+        function novoRepertorio() {
+            abrirEditorRepertorio(null);
+        }
+
+        function excluirRepertorio(nome) {
+            if (!confirm(`DESEJA REALMENTE EXCLUIR O REPERTÓRIO "${nome}"?\nESSA AÇÃO NÃO PODE SER DESFEITA.`)) {
+                return;
+            }
+            delete listaRepertorios[nome];
+            if (nome === repertorioAtualNome) {
+                usarRepertorio(nomesRepertoriosOrdenados()[0] || '');
+            } else {
+                salvarNoStorage();
+            }
+            renderizarListaRepertorios();
+        }
+
+        function teclaPesquisaRepertorio(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const primeiro = document.querySelector('#listaRepertoriosEl .item-repertorio');
+                if (primeiro) escolherRepertorio(primeiro.dataset.nome);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                fecharListaRepertorios();
+            }
+        }
+
+        let musicaAntesDoRepertorio = null;   // MÚSICA QUE ESTAVA NA TELA (CONTINUA ROLANDO POR TRÁS)
+        let manterPosicaoAuto = false;        // AO VOLTAR DO REPERTÓRIO, NÃO RECOMEÇA A MÚSICA
+
+        function toggleExibirRepertorio() {
+            exibindoRepertorio = !exibindoRepertorio;
+            const btn = document.getElementById('btnRepertorio');
+
+            if (exibindoRepertorio) {
+                if (repertorioVazio(repertorioHtml)) {
+                    alert("ESCOLHA UM REPERTÓRIO EM '🔍 BUSCAR' OU CRIE UM EM '✏️ EDITAR'!");
+                    exibindoRepertorio = false;
+                    return;
+                }
+                btn.classList.add('active');
+                musicaAntesDoRepertorio = indiceAtual >= 0 ? listaNomes[indiceAtual] : null;
+                indiceAtual = -1;
+                renderizarLista();
+                trechosMusicaAtual = processarRepertorioEmBlocos(repertorioHtml);
+                indiceTrechoAtual = 0;
+                renderizarTrechos();
+            } else {
+                btn.classList.remove('active');
+                const idxVolta = musicaAntesDoRepertorio !== null ? listaNomes.indexOf(musicaAntesDoRepertorio) : -1;
+                musicaAntesDoRepertorio = null;
+                if (idxVolta >= 0 && listaMusicas[listaNomes[idxVolta]] === musicaAtual) {
+                    // VOLTA PARA A MESMA MÚSICA, NO PONTO EM QUE ELA ESTARIA (ELA CONTINUOU ROLANDO)
+                    indiceAtual = idxVolta;
+                    trechosMusicaAtual = processarTextoEmTrechos(musicaAtual);
+                    const linha = linhasAuto[Math.floor(posAtualAuto())];
+                    indiceTrechoAtual = linha ? linha.bloco : 0;
+                    manterPosicaoAuto = true;
+                    renderizarLista();
+                    renderizarTrechos();
+                    const ativo = document.querySelectorAll('.song-item')[indiceAtual];
+                    if (ativo) ativo.scrollIntoView({ block: 'nearest' });
+                } else if (listaNomes.length > 0) {
+                    selecionarPorIndice(0);
+                } else {
+                    trechosMusicaAtual = ["SELECIONE UMA MÚSICA OU O REPERTÓRIO AO LADO"];
+                    indiceTrechoAtual = 0;
+                    renderizarTrechos();
+                }
+            }
+        }
+
+        function carregarLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    logoBandaData = e.target.result;
+                    exibirLogoPreview(logoBandaData);
+                    salvarNoStorage();
+                    enviarEstadoParaSegundaTela();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function exibirLogoPreview(src) {
+            const previewEl = document.getElementById('logoPreview');
+            if (src) {
+                previewEl.innerHTML = `<img src="${src}" alt="Logo">`;
+            } else {
+                previewEl.innerHTML = '+ CARREGAR LOGO';
+            }
+        }
+
+        function formatarTempo(sec) {
+            let h = Math.floor(sec / 3600).toString().padStart(2, '0');
+            let m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+            let s = (sec % 60).toString().padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function atualizarCronometro() {
+            document.getElementById('timerDisplay').innerText = formatarTempo(segundos);
+            enviarEstadoParaSegundaTela();
+        }
+
+        function iniciarCronometro() {
+            if (!rodando) {
+                rodando = true;
+                cronometro = setInterval(() => {
+                    segundos++;
+                    atualizarCronometro();
+                }, 1000);
+            }
+        }
+
+        function pararCronometro() {
+            rodando = false;
+            clearInterval(cronometro);
+        }
+
+        function zerarCronometro() {
+            pararCronometro();
+            segundos = 0;
+            atualizarCronometro();
+        }
+
+        function renderizarLista() {
+            const songListEl = document.getElementById('songList');
+            songListEl.innerHTML = '';
+
+            if (listaNomes.length === 0) {
+                songListEl.innerHTML = '<li style="color: #888; padding: 10px; font-size: 11px; text-align: center; font-family: Arial, sans-serif;">NENHUMA MÚSICA CADASTRADA</li>';
+                return;
+            }
+
+            listaNomes.forEach((nome, idx) => {
+                const li = document.createElement('li');
+                li.className = 'song-item' + (!exibindoRepertorio && idx === indiceAtual ? ' active' : '');
+                li.setAttribute('draggable', 'true');
+                li.dataset.index = idx;
+                
+                const spanTitle = document.createElement('span');
+                spanTitle.className = 'song-item-title';
+                spanTitle.innerText = `${idx + 1}. ${nome}`;
+                spanTitle.onclick = () => selecionarPorIndice(idx);
+                spanTitle.ondblclick = () => abrirModalEdicao(nome);
+                spanTitle.title = "Clique para selecionar / Duplo clique para editar";
+
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'btn-delete';
+                btnEdit.style.borderColor = '#00FF00';
+                btnEdit.style.color = '#00FF00';
+                btnEdit.innerText = '✏️';
+                btnEdit.title = "Editar Música";
+                btnEdit.onclick = (e) => {
+                    e.stopPropagation();
+                    abrirModalEdicao(nome);
+                };
+
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn-delete';
+                btnDelete.innerText = 'X';
+                btnDelete.onclick = (e) => {
+                    e.stopPropagation();
+                    excluirMusica(nome);
+                };
+
+                const divAcoes = document.createElement('div');
+                divAcoes.style.display = 'flex';
+                divAcoes.style.gap = '4px';
+                divAcoes.appendChild(btnEdit);
+                divAcoes.appendChild(btnDelete);
+
+                li.appendChild(spanTitle);
+                li.appendChild(divAcoes);
+
+                li.addEventListener('dragstart', handleDragStart);
+                li.addEventListener('dragover', handleDragOver);
+                li.addEventListener('dragleave', handleDragLeave);
+                li.addEventListener('drop', handleDrop);
+                li.addEventListener('dragend', handleDragEnd);
+
+                songListEl.appendChild(li);
+            });
+
+            aplicarFiltroMusicas();
+        }
+
+        /* PESQUISA DE MÚSICAS: IGNORA ACENTOS E MAIÚSCULAS; NÚMERO PROCURA PELA POSIÇÃO NA LISTA */
+        function normalizarBusca(txt) {
+            return String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+        }
+
+        function aplicarFiltroMusicas() {
+            const campo = document.getElementById('pesquisaMusica');
+            const termo = normalizarBusca(campo ? campo.value : '');
+            const songListEl = document.getElementById('songList');
+            const aviso = document.getElementById('avisoSemResultado');
+            if (aviso) aviso.remove();
+
+            let visiveis = 0;
+            songListEl.querySelectorAll('.song-item').forEach(li => {
+                const idx = parseInt(li.dataset.index);
+                const nome = normalizarBusca(listaNomes[idx]);
+                const bate = termo === '' || nome.includes(termo) || (/^\d+$/.test(termo) && String(idx + 1) === termo);
+                li.style.display = bate ? '' : 'none';
+                if (bate) visiveis++;
+            });
+
+            if (termo !== '' && visiveis === 0 && listaNomes.length > 0) {
+                const li = document.createElement('li');
+                li.id = 'avisoSemResultado';
+                li.style.cssText = 'color: #888; padding: 10px; font-size: 11px; text-align: center; font-family: Arial, sans-serif;';
+                li.textContent = 'NENHUMA MÚSICA ENCONTRADA';
+                songListEl.appendChild(li);
+            }
+        }
+
+        function limparPesquisaMusica() {
+            const campo = document.getElementById('pesquisaMusica');
+            if (campo) campo.value = '';
+            aplicarFiltroMusicas();
+        }
+
+        function teclaPesquisaMusica(e) {
+            const campo = e.target;
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const primeiro = Array.from(document.querySelectorAll('#songList .song-item'))
+                    .find(li => li.style.display !== 'none');
+                if (primeiro) {
+                    const idx = parseInt(primeiro.dataset.index);
+                    limparPesquisaMusica();
+                    campo.blur();
+                    selecionarPorIndice(idx);
+                    const ativo = document.querySelectorAll('.song-item')[idx];
+                    if (ativo) ativo.scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                limparPesquisaMusica();
+                campo.blur();
+            }
+        }
+
+        function handleDragStart(e) {
+            elementoArrastado = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', this.dataset.index);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            if (this !== elementoArrastado) {
+                this.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave() {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+
+            if (elementoArrastado && elementoArrastado !== this) {
+                const deIndice = parseInt(elementoArrastado.dataset.index);
+                const paraIndice = parseInt(this.dataset.index);
+
+                const musicaSelecionadaNome = indiceAtual >= 0 ? listaNomes[indiceAtual] : null;
+
+                const itemMovido = listaNomes.splice(deIndice, 1)[0];
+                listaNomes.splice(paraIndice, 0, itemMovido);
+
+                if (musicaSelecionadaNome) {
+                    indiceAtual = listaNomes.indexOf(musicaSelecionadaNome);
+                }
+
+                renderizarLista();
+                salvarNoStorage();
+            }
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            const items = document.querySelectorAll('.song-item');
+            items.forEach(item => item.classList.remove('drag-over'));
+        }
+
+        function excluirMusica(nome) {
+            if (!confirm(`DESEJA REALMENTE EXCLUIR A MÚSICA "${nome}"?\nESSA AÇÃO NÃO PODE SER DESFEITA.`)) {
+                return;
+            }
+            delete listaMusicas[nome];
+            delete velocidadesMusicas[nome];
+            listaNomes = listaNomes.filter(n => n !== nome);
+
+            if (indiceAtual >= listaNomes.length) {
+                indiceAtual = listaNomes.length - 1;
+            }
+
+            if (listaNomes.length === 0) {
+                indiceAtual = -1;
+                musicaAtual = "";
+                trechosMusicaAtual = ["SELECIONE UMA MÚSICA OU O REPERTÓRIO AO LADO"];
+                indiceTrechoAtual = 0;
+                renderizarTrechos();
+            } else if (indiceAtual >= 0) {
+                selecionarPorIndice(indiceAtual);
+            }
+
+            renderizarLista();
+            salvarNoStorage();
+            enviarEstadoParaSegundaTela();
+        }
+
+        /* LÊ O CONTEÚDO DO EDITOR E DEVOLVE UMA LISTA DE LINHAS (CADA LINHA EM HTML, MANTENDO AS CORES).
+           FUNCIONA MESMO QUANDO O TEXTO COLADO FICA "DENTRO" DE OUTRO BLOCO OU QUANDO A COR PEGA VÁRIAS LINHAS. */
+        /* LÊ AS LINHAS EXATAMENTE COMO O EDITOR MOSTRA: MONTA O TEXTO NUMA ÁREA INVISÍVEL
+           COM O MESMO ESTILO DO EDITOR E VÊ EM QUAL LINHA DA TELA CADA PEDAÇO DE TEXTO CAIU */
+        function extrairLinhasDoHtml(htmlConteudo) {
+            try {
+                const ALTURA = 20;
+                const medidor = document.createElement('div');
+                medidor.style.cssText = 'position:absolute; left:-200000px; top:0; width:100000px; visibility:hidden;' +
+                    'white-space:pre-wrap; font:14px Arial, sans-serif; line-height:' + ALTURA + 'px; padding:0; margin:0; border:0;';
+                medidor.innerHTML = htmlConteudo || '';
+                medidor.querySelectorAll('div, p').forEach(d => { d.style.margin = '0'; d.style.padding = '0'; });
+                document.body.appendChild(medidor);
+
+                const topo = medidor.getBoundingClientRect().top;
+                const total = Math.round(medidor.getBoundingClientRect().height / ALTURA);
+                if (!total) {
+                    medidor.remove();
+                    return extrairLinhasPorRegras(htmlConteudo);
+                }
+
+                const linhas = new Array(total).fill('');
+                const ehBloco = (n) => n.nodeType === Node.ELEMENT_NODE && (n.tagName === 'DIV' || n.tagName === 'P');
+
+                const walker = document.createTreeWalker(medidor, NodeFilter.SHOW_TEXT);
+                const range = document.createRange();
+                while (walker.nextNode()) {
+                    const no = walker.currentNode;
+                    // CORES / ESTILOS EM VOLTA DESTE TEXTO
+                    let abre = '', fecha = '';
+                    for (let el = no.parentNode; el && el !== medidor; el = el.parentNode) {
+                        if (ehBloco(el)) continue;
+                        const casca = el.cloneNode(false).outerHTML;
+                        const tagFecha = `</${el.tagName.toLowerCase()}>`;
+                        abre = casca.slice(0, casca.length - tagFecha.length) + abre;
+                        fecha = fecha + tagFecha;
+                    }
+                    let pos = 0;
+                    no.textContent.split('\n').forEach(parte => {
+                        if (parte !== '') {
+                            range.setStart(no, pos);
+                            range.setEnd(no, pos + parte.length);
+                            const r = range.getBoundingClientRect();
+                            let idx = Math.floor((r.top + r.height / 2 - topo) / ALTURA);
+                            idx = Math.max(0, Math.min(total - 1, idx));
+                            linhas[idx] += abre + escaparHtml(parte) + fecha;
+                        }
+                        pos += parte.length + 1;
+                    });
+                }
+
+                medidor.remove();
+                return linhas.map(l => l.trim());
+            } catch (erro) {
+                console.error('ERRO AO MEDIR LINHAS', erro);
+                return extrairLinhasPorRegras(htmlConteudo);
+            }
+        }
+
+        function extrairLinhasPorRegras(htmlConteudo) {
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlConteudo || '';
+
+            const ehBloco = (n) => n.nodeType === Node.ELEMENT_NODE && (n.tagName === 'DIV' || n.tagName === 'P');
+
+            // COR APLICADA EM VÁRIAS LINHAS: <span cor><div>A</div><div>B</div></span>
+            // VIRA <div><span cor>A</span></div><div><span cor>B</span></div>
+            for (let seguranca = 0; seguranca < 5000; seguranca++) {
+                const embrulho = Array.from(temp.querySelectorAll('*')).find(el =>
+                    !['DIV', 'P', 'BR'].includes(el.tagName) && el.querySelector('div, p, br'));
+                if (!embrulho) break;
+
+                const frag = document.createDocumentFragment();
+                Array.from(embrulho.childNodes).forEach(filho => {
+                    if (filho.nodeType === Node.ELEMENT_NODE && filho.tagName === 'BR') {
+                        frag.appendChild(filho);
+                    } else if (ehBloco(filho)) {
+                        const copia = embrulho.cloneNode(false);
+                        while (filho.firstChild) copia.appendChild(filho.firstChild);
+                        filho.appendChild(copia);
+                        frag.appendChild(filho);
+                    } else {
+                        const copia = embrulho.cloneNode(false);
+                        copia.appendChild(filho);
+                        frag.appendChild(copia);
+                    }
+                });
+                embrulho.replaceWith(frag);
+            }
+
+            /* LÊ AS LINHAS DO MESMO JEITO QUE O EDITOR MOSTRA NA TELA:
+               - CADA DIV/P É UMA LINHA; <br> E QUEBRA DE LINHA NO TEXTO TAMBÉM QUEBRAM LINHA
+               - <br> NO FINAL DE UMA LINHA NÃO CRIA LINHA NOVA (IGUAL AO EDITOR)
+               - BLOCO TOTALMENTE VAZIO (SEM <br>) NÃO APARECE, ENTÃO NÃO CONTA */
+            const linhas = [];
+            const QUEBRA = { quebra: true };
+
+            function achatarInline(no, abre, fecha, saida) {
+                if (no.nodeType === Node.TEXT_NODE) {
+                    no.textContent.split('\n').forEach((parte, i) => {
+                        if (i > 0) saida.push(QUEBRA);
+                        if (parte !== '') saida.push(abre + escaparHtml(parte) + fecha);
+                    });
+                } else if (no.nodeType === Node.ELEMENT_NODE) {
+                    if (no.tagName === 'BR') {
+                        saida.push(QUEBRA);
+                    } else if (no.childNodes.length === 0) {
+                        saida.push(abre + no.outerHTML + fecha);
+                    } else {
+                        const casca = no.cloneNode(false).outerHTML;
+                        const tagFecha = `</${no.tagName.toLowerCase()}>`;
+                        const tagAbre = casca.slice(0, casca.length - tagFecha.length);
+                        no.childNodes.forEach(f => achatarInline(f, abre + tagAbre, tagFecha + fecha, saida));
+                    }
+                }
+            }
+
+            function fecharTrecho(nosInline) {
+                if (nosInline.length === 0) return;
+                const pecas = [];
+                nosInline.forEach(n => achatarInline(n, '', '', pecas));
+                if (pecas.length === 0) return;
+
+                const linhasDoTrecho = [''];
+                pecas.forEach(pc => {
+                    if (pc === QUEBRA) linhasDoTrecho.push('');
+                    else linhasDoTrecho[linhasDoTrecho.length - 1] += pc;
+                });
+                // QUEBRA NO FINAL NÃO GERA LINHA VISÍVEL
+                if (pecas[pecas.length - 1] === QUEBRA) linhasDoTrecho.pop();
+                linhasDoTrecho.forEach(l => linhas.push(l.trim()));
+            }
+
+            function percorrer(nos) {
+                let inline = [];
+                Array.from(nos).forEach(no => {
+                    if (ehBloco(no)) {
+                        fecharTrecho(inline);
+                        inline = [];
+                        percorrer(no.childNodes);
+                    } else {
+                        inline.push(no);
+                    }
+                });
+                fecharTrecho(inline);
+            }
+
+            percorrer(temp.childNodes);
+
+            return linhas;
+        }
+
+        /* LINHA "SEM LETRAS": VAZIA, SÓ ESPAÇOS OU SÓ SÍMBOLOS (SEM NENHUMA LETRA OU NÚMERO) */
+        function linhaSemLetras(htmlLinha) {
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlLinha || '';
+            return !/[\p{L}\p{N}]/u.test(temp.textContent || '');
+        }
+
+        /* LETRAS DAS MÚSICAS: CADA LINHA SEM LETRAS SEPARA UM BLOCO (CADA ESTROFE VIRA UM BLOCO) */
+        function processarTextoEmTrechos(htmlConteudo) {
+            if (!htmlConteudo) return [""];
+
+            const linhas = extrairLinhasDoHtml(htmlConteudo);
+            let trechos = [];
+            let estrofe = [];
+
+            linhas.forEach(linha => {
+                if (linhaSemLetras(linha)) {
+                    if (estrofe.length > 0) {
+                        trechos.push(estrofe.join('<br>'));
+                        estrofe = [];
+                    }
+                } else {
+                    estrofe.push(linha);
+                }
+            });
+
+            if (estrofe.length > 0) {
+                trechos.push(estrofe.join('<br>'));
+            }
+
+            return trechos.length > 0 ? trechos : [htmlConteudo];
+        }
+
+        /* PADRÃO DO REPERTÓRIO: CADA LINHA SEM LETRAS SEPARA UM BLOCO (COMO ESTROFES) */
+        function processarRepertorioEmBlocos(htmlConteudo) {
+            if (!htmlConteudo) return [""];
+
+            const linhas = extrairLinhasDoHtml(htmlConteudo);
+            let blocos = [];
+            let blocoAtual = [];
+
+            linhas.forEach(linha => {
+                if (linhaSemLetras(linha)) {
+                    if (blocoAtual.length > 0) {
+                        blocos.push(blocoAtual.join(''));
+                        blocoAtual = [];
+                    }
+                } else {
+                    blocoAtual.push(`<div>${linha}</div>`);
+                }
+            });
+
+            if (blocoAtual.length > 0) {
+                blocos.push(blocoAtual.join(''));
+            }
+
+            return blocos.length > 0 ? blocos : [htmlConteudo];
+        }
+
+        function renderizarTrechos() {
+            const lyricEl = document.getElementById('lyricDisplay');
+            lyricEl.innerHTML = '';
+
+            if (trechosMusicaAtual.length === 0) {
+                trechosMusicaAtual = ["SELECIONE UMA MÚSICA OU O REPERTÓRIO AO LADO"];
+            }
+
+            trechosMusicaAtual.forEach((trecho, idx) => {
+                const divBlock = document.createElement('div');
+                divBlock.className = 'trecho-block' + (idx === indiceTrechoAtual ? ' active' : '');
+                divBlock.onclick = () => selecionarTrechoPorIndice(idx);
+
+                const divLine = document.createElement('div');
+                divLine.className = 'lyric-line' + (exibindoRepertorio ? ' linha-repertorio' : '');
+                divLine.innerHTML = trecho;
+                divBlock.appendChild(divLine);
+
+                lyricEl.appendChild(divBlock);
+            });
+
+            const activeBlock = lyricEl.querySelectorAll('.trecho-block')[indiceTrechoAtual];
+            if (activeBlock) {
+                activeBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            enviarEstadoParaSegundaTela();
+            if (autoAtivo) reiniciarAutoNoTrecho();
+            else atualizarUIAuto();
+        }
+
+        /* ================= ROLAGEM AUTOMÁTICA (TELEPROMPTER) =================
+           LIGADA: A TELA DO CANTOR MOSTRA A MÚSICA INTEIRA CORRIDA, SEM ESPAÇO ENTRE AS ESTROFES,
+           SUBINDO LINHA POR LINHA. A POSIÇÃO É CONTADA EM "LINHAS" (COM FRAÇÃO).
+           POSIÇÃO ATUAL = autoPos0 + TEMPO DESDE autoT0 / SEGUNDOS POR LINHA (QUANDO RODANDO). */
+        let autoAtivo = true;      // VERSÃO SÓ AUTOMÁTICA: A LETRA SEMPRE ROLA COMO TELEPROMPTER
+        let autoPausado = true;    // CADA MÚSICA COMEÇA PARADA; O ESPAÇO COMEÇA A ROLAR
+        let escalaLetra = 1;       // TAMANHO DA LETRA NO TELÃO (1 = 100%)
+        let velocidadesMusicas = {};   // NOME DA MÚSICA -> SEGUNDOS POR LINHA (CADA MÚSICA GUARDA A SUA)
+        let splSegurando = null;       // VELOCIDADE TEMPORÁRIA ENQUANTO UMA SETA ESTÁ SEGURADA
+        // QUANTAS LINHAS DE TELA CADA LINHA DA LETRA OCUPA NO TELÃO (LINHA COMPRIDA QUEBRA EM 2, 3...).
+        // A TELA DO CANTOR INFORMA; ASSIM A LETRA SOBE SEMPRE NO MESMO RITMO, SEM "CORRIDAS".
+        let pesosAuto = [];
+        let pesosChave = '';
+        let pesosSoma = [0];
+        try { velocidadesMusicas = JSON.parse(localStorage.getItem('palco_velocidades') || '{}') || {}; } catch (erro) { velocidadesMusicas = {}; }
+        let segundosPorLinha = 3;
+        let linhasAuto = [];       // [{ html, bloco }] TODAS AS LINHAS DA MÚSICA, SEM AS LINHAS VAZIAS
+        let autoPos0 = 0;
+        let autoT0 = 0;
+        let autoRodando = false;
+        let autoFrame = null;
+        let autoUltimoBloco = -1;
+
+        try {
+            const v = parseFloat(localStorage.getItem('palco_velocidade_auto'));
+            if (v >= 0.5 && v <= 15) segundosPorLinha = v;
+            const t = parseFloat(localStorage.getItem('palco_tamanho_letra'));
+            if (t >= 0.5 && t <= 2) escalaLetra = t;
+        } catch (erro) {}
+
+        /* A− / A+: TAMANHO DA LETRA NO TELÃO, DE 50% A 200% */
+        function mudarTamanhoLetra(direcao) {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+            const novo = Math.min(2, Math.max(0.5, Math.round((escalaLetra + direcao * 0.1) * 10) / 10));
+            if (novo === escalaLetra) return;
+            escalaLetra = novo;
+            try { localStorage.setItem('palco_tamanho_letra', String(novo)); } catch (erro) {}
+            atualizarUIAuto();
+            enviarEstadoParaSegundaTela();
+        }
+
+        function autoPodeRodar() {
+            return autoAtivo && !exibindoRepertorio && !!musicaAtual && trechosMusicaAtual.length > 0;
+        }
+
+        function montarLinhasAuto() {
+            linhasAuto = [];
+            trechosMusicaAtual.forEach((trecho, bloco) => {
+                extrairLinhasDoHtml(trecho).filter(l => !linhaSemLetras(l)).forEach(html => linhasAuto.push({ html, bloco }));
+            });
+            recalcularSomasPesos();
+        }
+
+        function ultimaPosAuto() {
+            return Math.max(0, linhasAuto.length - 1);
+        }
+
+        function chaveLinhasAuto() {
+            return linhasAuto.map(l => l.html).join('|');
+        }
+
+        function recalcularSomasPesos() {
+            pesosSoma = [0];
+            for (let k = 0; k < linhasAuto.length; k++) {
+                const w = pesosChave === chaveLinhasAuto() && pesosAuto[k] > 0 ? pesosAuto[k] : 1;
+                pesosSoma.push(pesosSoma[k] + w);
+            }
+        }
+
+        /* POSIÇÃO EM LINHAS DA LETRA <-> POSIÇÃO EM LINHAS DE TELA */
+        function linhaParaTela(pos) {
+            const n = linhasAuto.length;
+            if (!n) return 0;
+            const i = Math.min(n - 1, Math.floor(pos));
+            const f = Math.min(1, pos - i);
+            return pesosSoma[i] + f * (pesosSoma[i + 1] - pesosSoma[i]);
+        }
+
+        function telaParaLinha(t) {
+            const n = linhasAuto.length;
+            if (!n) return 0;
+            if (t <= 0) return 0;
+            if (t >= pesosSoma[n]) return n;
+            let i = 0;
+            while (i < n - 1 && pesosSoma[i + 1] <= t) i++;
+            return i + (t - pesosSoma[i]) / (pesosSoma[i + 1] - pesosSoma[i]);
+        }
+
+        function splEfetivo() {
+            return splSegurando !== null ? splSegurando : segundosPorLinha;
+        }
+
+        function posAtualAuto() {
+            let pos = autoPos0;
+            if (autoRodando) pos = telaParaLinha(linhaParaTela(autoPos0) + (Date.now() - autoT0) / (splEfetivo() * 1000));
+            return Math.min(ultimaPosAuto(), Math.max(0, pos));
+        }
+
+        /* FIXA A POSIÇÃO DE AGORA COMO NOVO PONTO DE PARTIDA */
+        function fixarPosAuto(pos) {
+            autoPos0 = Math.min(ultimaPosAuto(), Math.max(0, pos));
+            autoT0 = Date.now();
+        }
+
+        function primeiraLinhaDoBloco(bloco) {
+            const i = linhasAuto.findIndex(l => l.bloco >= bloco);
+            return i < 0 ? ultimaPosAuto() : i;
+        }
+
+        function marcarBlocoNoPainel(bloco) {
+            const blocos = document.querySelectorAll('#lyricDisplay .trecho-block');
+            blocos.forEach((el, i) => el.classList.toggle('active', i === bloco));
+            if (blocos[bloco]) blocos[bloco].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        /* LAÇO DO PAINEL: ACOMPANHA A POSIÇÃO, MARCA O BLOCO, MOSTRA O PROGRESSO E PARA NO FIM */
+        function lacoAuto() {
+            cancelAnimationFrame(autoFrame);
+            autoFrame = null;
+            if (!autoPodeRodar()) { desenharProgresso(); return; }
+
+            const pos = posAtualAuto();
+            if (autoRodando && splSegurando !== null && splSegurando < 0 && pos <= 0) {
+                fixarPosAuto(0);
+            }
+            if (autoRodando && splSegurando === null && pos >= ultimaPosAuto()) {
+                fixarPosAuto(ultimaPosAuto());
+                autoRodando = false;
+                atualizarUIAuto();
+                enviarEstadoParaSegundaTela();
+            }
+
+            const linha = linhasAuto[Math.floor(pos)];
+            const bloco = linha ? linha.bloco : 0;
+            if (bloco !== autoUltimoBloco) {
+                autoUltimoBloco = bloco;
+                indiceTrechoAtual = bloco;
+                marcarBlocoNoPainel(bloco);
+            }
+
+            desenharProgresso();
+            if (autoRodando || splSegurando !== null) autoFrame = requestAnimationFrame(lacoAuto);
+        }
+
+        function desenharProgresso() {
+            const barra = document.getElementById('barraProgressoAuto');
+            if (!barra) return;
+            let frac = 0;
+            if (autoPodeRodar() && linhasAuto.length > 1) frac = posAtualAuto() / ultimaPosAuto();
+            else if (autoPodeRodar() && linhasAuto.length === 1) frac = 1;
+            barra.style.width = (frac * 100).toFixed(1) + '%';
+            barra.style.background = autoPausado ? '#FFFF00' : '#00FF00';
+        }
+
+        /* CHAMADA QUANDO O TRECHO MUDA "NA MÃO" (NOVA MÚSICA, CLIQUE NUM BLOCO, LIGAR O AUTOMÁTICO) */
+        function reiniciarAutoNoTrecho() {
+            if (exibindoRepertorio) {
+                // REPERTÓRIO NA TELA: A MÚSICA CONTINUA CONTANDO O TEMPO POR TRÁS (NÃO PARA)
+                cancelAnimationFrame(autoFrame);
+                atualizarUIAuto();
+                desenharProgresso();
+                enviarEstadoParaSegundaTela();
+                return;
+            }
+            if (manterPosicaoAuto) {
+                manterPosicaoAuto = false;
+                if (autoPodeRodar()) {
+                    autoUltimoBloco = indiceTrechoAtual;
+                    atualizarUIAuto();
+                    enviarEstadoParaSegundaTela();
+                    lacoAuto();
+                    return;
+                }
+            }
+            if (!autoPodeRodar()) {
+                cancelAnimationFrame(autoFrame);
+                autoRodando = false;
+                atualizarUIAuto();
+                desenharProgresso();
+                enviarEstadoParaSegundaTela();
+                return;
+            }
+            montarLinhasAuto();
+            fixarPosAuto(primeiraLinhaDoBloco(indiceTrechoAtual));
+            autoRodando = !autoPausado && autoPos0 < ultimaPosAuto();
+            autoUltimoBloco = indiceTrechoAtual;
+            atualizarUIAuto();
+            enviarEstadoParaSegundaTela();
+            lacoAuto();
+        }
+
+        function alternarAutomatico() {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+            autoAtivo = !autoAtivo;
+            autoPausado = false;
+            if (autoAtivo) {
+                reiniciarAutoNoTrecho();
+            } else {
+                cancelAnimationFrame(autoFrame);
+                autoRodando = false;
+                renderizarTrechos();   // VOLTA PARA O MODO DE BLOCOS, NO BLOCO ONDE PAROU
+            }
+        }
+
+        function pausarOuContinuarAuto() {
+            if (!autoPodeRodar()) return;
+            if (!autoPausado) {
+                fixarPosAuto(posAtualAuto());
+                autoPausado = true;
+                autoRodando = false;
+            } else {
+                autoPausado = false;
+                fixarPosAuto(autoPos0);
+                autoRodando = autoPos0 < ultimaPosAuto();
+            }
+            atualizarUIAuto();
+            enviarEstadoParaSegundaTela();
+            lacoAuto();
+        }
+
+        /* SEGURAR A SETA: DEPOIS DE UM INSTANTE A LETRA CORRE (4 LINHAS POR SEGUNDO) ATÉ SOLTAR */
+        let setaSegurada = 0;
+        let setaTimer = null;
+        const LINHAS_POR_SEGUNDO_SEGURANDO = 4;
+
+        function apertarSeta(direcao) {
+            if (setaSegurada) return;          // IGNORA A REPETIÇÃO AUTOMÁTICA DO TECLADO
+            setaSegurada = direcao;
+            moverLinhaAuto(direcao);
+            clearTimeout(setaTimer);
+            setaTimer = setTimeout(() => {
+                if (setaSegurada !== direcao || !autoPodeRodar()) return;
+                fixarPosAuto(posAtualAuto());
+                splSegurando = direcao / LINHAS_POR_SEGUNDO_SEGURANDO;   // NEGATIVO = VOLTANDO
+                autoRodando = true;
+                enviarEstadoParaSegundaTela();
+                lacoAuto();
+            }, 350);
+        }
+
+        function soltarSeta() {
+            if (!setaSegurada) return;
+            setaSegurada = 0;
+            clearTimeout(setaTimer);
+            if (splSegurando !== null) {
+                const pos = posAtualAuto();
+                splSegurando = null;
+                fixarPosAuto(Math.round(pos));
+                autoRodando = !autoPausado && autoPos0 < ultimaPosAuto();
+                atualizarUIAuto();
+                enviarEstadoParaSegundaTela();
+                lacoAuto();
+            }
+        }
+
+        window.addEventListener('keyup', (e) => {
+            if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) soltarSeta();
+        });
+        window.addEventListener('blur', soltarSeta);
+
+        /* SETAS NO AUTOMÁTICO: ADIANTA (+1) OU VOLTA (-1) UMA LINHA */
+        function moverLinhaAuto(direcao) {
+            const pos = posAtualAuto();
+            const novo = direcao > 0 ? Math.floor(pos) + 1 : Math.ceil(pos) - 1;
+            fixarPosAuto(novo);
+            autoRodando = !autoPausado && autoPos0 < ultimaPosAuto();
+            atualizarUIAuto();
+            enviarEstadoParaSegundaTela();
+            lacoAuto();
+        }
+
+        /* +1 = MAIS RÁPIDO (MENOS SEGUNDOS POR LINHA), -1 = MAIS DEVAGAR */
+        function mudarVelocidade(direcao) {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+            if (splSegurando !== null) return;
+            const novo = Math.min(15, Math.max(0.5, Math.round((segundosPorLinha - direcao * 0.5) * 2) / 2));
+            if (novo === segundosPorLinha) return;
+            if (autoPodeRodar()) fixarPosAuto(posAtualAuto());
+            segundosPorLinha = novo;
+            try { localStorage.setItem('palco_velocidade_auto', String(novo)); } catch (erro) {}
+            if (!exibindoRepertorio && indiceAtual >= 0 && listaNomes[indiceAtual]) {
+                velocidadesMusicas[listaNomes[indiceAtual]] = novo;
+                try { localStorage.setItem('palco_velocidades', JSON.stringify(velocidadesMusicas)); } catch (erro) {}
+            }
+            atualizarUIAuto();
+            if (autoPodeRodar()) enviarEstadoParaSegundaTela();
+        }
+
+        /* DADOS DA ROLAGEM QUE VÃO PARA A TELA DO CANTOR (null = MODO DE BLOCOS) */
+        function dadosRolagemParaTela2() {
+            if (!autoPodeRodar() || linhasAuto.length === 0) return null;
+            const pos = posAtualAuto();
+            return {
+                linhas: linhasAuto.map(l => l.html),
+                pos0: pos,
+                t0: Date.now(),
+                rodando: autoRodando,
+                spl: splEfetivo(),
+                escala: escalaLetra
+            };
+        }
+
+        function atualizarUIAuto() {
+            const btn = document.getElementById('btnAuto');
+            const vel = document.getElementById('velocidadeAuto');
+            if (vel) vel.textContent = 'VELOCIDADE: ' + segundosPorLinha.toFixed(1).replace('.', ',') + ' s/linha';
+            if (!btn) return;
+            btn.classList.toggle('auto-ligado', autoAtivo && !autoPausado);
+            btn.classList.toggle('auto-pausado', autoAtivo && autoPausado);
+            const tam = document.getElementById('tamanhoLetraAuto');
+            if (tam) tam.textContent = 'LETRA: ' + Math.round(escalaLetra * 100) + '%';
+            if (exibindoRepertorio) {
+                btn.textContent = musicaAntesDoRepertorio !== null && autoRodando ? 'REPERTÓRIO NA TELA (A MÚSICA SEGUE ROLANDO)' : 'REPERTÓRIO NA TELA';
+            } else if (!musicaAtual) {
+                btn.textContent = 'ESCOLHA UMA MÚSICA';
+            } else if (linhasAuto.length && posAtualAuto() >= ultimaPosAuto()) {
+                btn.textContent = '■ FIM DA MÚSICA';
+            } else if (autoPausado) {
+                btn.textContent = '⏸ PAUSADO (ESPAÇO = ROLAR)';
+            } else {
+                btn.textContent = '▶ ROLANDO';
+            }
+        }
+
+        window.addEventListener('load', () => { atualizarUIAuto(); desenharProgresso(); });
+
+        function selecionarTrechoPorIndice(idx) {
+            if (idx < 0 || idx >= trechosMusicaAtual.length) return;
+            indiceTrechoAtual = idx;
+            renderizarTrechos();
+        }
+
+        function selecionarPorIndice(idx) {
+            if (idx < 0 || idx >= listaNomes.length) return;
+            
+            if (exibindoRepertorio) {
+                exibindoRepertorio = false;
+                document.getElementById('btnRepertorio').classList.remove('active');
+            }
+
+            indiceAtual = idx;
+            const nome = listaNomes[indiceAtual];
+            musicaAtual = listaMusicas[nome];
+            const velDaMusica = parseFloat(velocidadesMusicas[nome]);
+            if (velDaMusica >= 0.5 && velDaMusica <= 15) segundosPorLinha = velDaMusica;
+
+            trechosMusicaAtual = processarTextoEmTrechos(musicaAtual);
+            indiceTrechoAtual = 0;
+            autoPausado = true;   // ESPERA O ESPAÇO PARA COMEÇAR A ROLAR
+
+            renderizarLista();
+            renderizarTrechos();
+
+            const activeItem = document.querySelectorAll('.song-item')[indiceAtual];
+            if (activeItem) {
+                activeItem.scrollIntoView({ block: 'nearest' });
+            }
+        }
+
+        function avancarTrecho() {
+            if (indiceTrechoAtual < trechosMusicaAtual.length - 1) {
+                indiceTrechoAtual++;
+                renderizarTrechos();
+            }
+        }
+
+        function voltarTrecho() {
+            if (indiceTrechoAtual > 0) {
+                indiceTrechoAtual--;
+                renderizarTrechos();
+            }
+        }
+
+        /* GUARDA OS TEXTOS DOS AVISOS NO COMPUTADOR (CONTINUAM LÁ NO PRÓXIMO SHOW) */
+        function salvarAvisos() {
+            localStorage.setItem('palco_aviso_autoridades', document.getElementById('prefeitoText').value);
+            localStorage.setItem('palco_aviso_emergencia', document.getElementById('emergenciaText').value);
+        }
+
+        function atualizarAvisoDigitando() {
+            salvarAvisos();
+            avisoPrefeitoAtual = document.getElementById('prefeitoText').value;
+            if (emAvisoPrefeito) {
+                enviarEstadoParaSegundaTela();
+            }
+        }
+
+        function atualizarEmergenciaDigitando() {
+            salvarAvisos();
+            if (emEmergencia) {
+                enviarEstadoParaSegundaTela();
+            }
+        }
+
+        function toggleAvisoPrefeito() {
+            emAvisoPrefeito = !emAvisoPrefeito;
+            const btn = document.getElementById('btnPrefeito');
+            avisoPrefeitoAtual = document.getElementById('prefeitoText').value;
+
+            if (emAvisoPrefeito) {
+                btn.classList.add('btn-active');
+            } else {
+                btn.classList.remove('btn-active');
+            }
+
+            enviarEstadoParaSegundaTela();
+        }
+
+        function toggleEmergencia() {
+            emEmergencia = !emEmergencia;
+            const btn = document.getElementById('btnEmergencia');
+
+            if (emEmergencia) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+
+            enviarEstadoParaSegundaTela();
+        }
+
+        function enviarEstadoParaSegundaTela() {
+            const trechoBruto = trechosMusicaAtual[indiceTrechoAtual] || "";
+
+            const dados = {
+                tipo: 'ATUALIZAR',
+                tempo: formatarTempo(segundos),
+                logo: logoBandaData,
+                trechoAtual: trechoBruto,
+                ehRepertorio: exibindoRepertorio,
+                rolagem: dadosRolagemParaTela2(),
+                prefeito: avisoPrefeitoAtual,
+                emAvisoPrefeito: emAvisoPrefeito,
+                emergencia: emEmergencia,
+                textoEmergencia: document.getElementById('emergenciaText').value
+            };
+            canal.postMessage(dados);
+        }
+
+        function abrirSegundaTela() {
+            const largura = window.screen.width;
+            const altura = window.screen.height;
+
+            segundaJanela = window.open('', 'TelaSecundaria', `width=${largura},height=${altura},left=${largura},top=0`);
+
+            if (segundaJanela) {
+                const codigoTelaSecundaria = `
+                    <!DOCTYPE html>
+                    <html lang="pt-BR">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>TELA SECUNDÁRIA - PALCO</title>
+                        <style>
+                            * { 
+                                box-sizing: border-box; 
+                                margin: 0; 
+                                padding: 0; 
+                                font-family: Arial, sans-serif !important; 
+                                font-weight: bold; 
+                            }
+
+                            body { 
+                                background-color: #000000; 
+                                color: #FFFFFF; 
+                                height: 100vh; 
+                                width: 100vw; 
+                                border: 20px solid #00FF00; 
+                                display: flex; 
+                                flex-direction: column; 
+                                overflow: hidden; 
+                                padding: 10px; 
+                                font-family: Arial, sans-serif !important;
+                                position: relative;
+                            }
+                            
+                            .header-sec {
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                border-bottom: 5px solid #00FF00;
+                                padding-bottom: 5px;
+                                position: relative;
+                                height: 12vh;
+                                flex-shrink: 0;
+                                z-index: 2;
+                            }
+
+                            .logo-sec {
+                                position: absolute;
+                                left: 10px;
+                                max-height: 10vh;
+                                max-width: 15vw;
+                                object-fit: contain;
+                            }
+
+                            .timer-header { text-align: center; font-size: 5.5vw; color: #00FF00; font-family: Arial, sans-serif !important; }
+                            
+                            .content-area { 
+                                flex-grow: 1; 
+                                display: flex; 
+                                flex-direction: column;
+                                justify-content: center;
+                                align-items: center;
+                                text-align: center; 
+                                padding: 0; 
+                                overflow: hidden;
+                                width: 100%;
+                                height: 85vh;
+                                z-index: 1;
+                                position: relative;
+                            }
+
+                            .trecho-container-sec {
+                                width: 100%;
+                                height: 100%;
+                                display: flex;
+                                flex-direction: column;
+                                justify-content: center;
+                                align-items: center;
+                                text-align: center;
+                                overflow: hidden;
+                            }
+
+                            .auto-fit-lyric {
+                                word-break: break-word;
+                                overflow-wrap: break-word;
+                                display: flex;
+                                flex-direction: column;
+                                justify-content: center;
+                                align-items: center;
+                                width: 100%;
+                                height: 100%;
+                                line-height: 1.1;
+                                text-align: center;
+                                font-family: Arial, sans-serif !important;
+                            }
+
+                            /* REPERTÓRIO: CADA MÚSICA SEMPRE EM UMA ÚNICA LINHA (A LETRA DIMINUI PARA CABER) */
+                            .texto-trecho {
+                                display: block;
+                                width: 100%;
+                                text-align: center;
+                                line-height: 1.1;
+                            }
+
+                            /* ROLAGEM AUTOMÁTICA: MÚSICA INTEIRA CORRIDA, SUBINDO LINHA POR LINHA */
+                            .rolagem-sec {
+                                position: absolute;
+                                inset: 0;
+                                overflow: hidden;
+                                display: none;
+                            }
+
+                            .rolagem-texto {
+                                position: absolute;
+                                left: 3%;
+                                right: 3%;
+                                top: 0;
+                                text-align: center;
+                                line-height: 1.15;
+                                will-change: transform;
+                                overflow-wrap: break-word;
+                            }
+
+                            .linha-rol {
+                                transition: opacity 0.4s;
+                            }
+
+                            .linha-rol.passou {
+                                opacity: 0.3;
+                            }
+
+                            .modo-repertorio {
+                                word-break: normal !important;
+                                overflow-wrap: normal !important;
+                            }
+
+                            .modo-repertorio > div {
+                                white-space: nowrap;
+                            }
+
+                            .prefeito-screen {
+                                position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+                                background-color: #0000FF; 
+                                color: #FFFFFF; 
+                                border: 25px solid #FFFF00; 
+                                display: none; 
+                                flex-direction: column; 
+                                justify-content: center; 
+                                align-items: center; 
+                                font-weight: bold;
+                                text-align: center; 
+                                z-index: 9998; 
+                                padding: 20px; 
+                                font-family: Arial, sans-serif !important;
+                            }
+
+                            .emergencia-screen { 
+                                position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+                                background-color: #FF0000; 
+                                color: #FFFFFF; 
+                                display: none; 
+                                flex-direction: column; 
+                                justify-content: center; 
+                                align-items: center; 
+                                font-weight: bold;
+                                text-align: center; 
+                                z-index: 9999; 
+                                padding: 20px; 
+                                font-family: Arial, sans-serif !important;
+                            }
+
+                            .text-auto-container {
+                                width: 100%;
+                                height: 100%;
+                                display: flex;
+                                flex-direction: column;
+                                justify-content: center;
+                                align-items: center;
+                                text-align: center;
+                                overflow: hidden;
+                            }
+
+                            .auto-fit-text {
+                                word-break: break-word;
+                                overflow-wrap: break-word;
+                                display: block;
+                                width: 100%;
+                                line-height: 1.1;
+                                font-family: Arial, sans-serif !important;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header-sec">
+                            <img id="secLogo" class="logo-sec" style="display: none;" src="" alt="Logo">
+                            <div class="timer-header" id="secTimer">00:00:00</div>
+                        </div>
+
+                        <div class="content-area">
+                            <div class="trecho-container-sec" id="containerTrecho">
+                                <div id="secLyricText" class="auto-fit-lyric"></div>
+                            </div>
+                            <div class="rolagem-sec" id="rolagemSec">
+                                <div class="rolagem-texto" id="rolagemTexto"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="prefeito-screen" id="secPrefeito">
+                            <div class="text-auto-container" id="containerPrefeito">
+                                <span id="secPrefeitoTexto" class="auto-fit-text"></span>
+                            </div>
+                        </div>
+
+                        <div class="emergencia-screen" id="secEmergencia">
+                            <div class="text-auto-container" id="containerEmergencia">
+                                <span id="secEmergenciaTexto" class="auto-fit-text"></span>
+                            </div>
+                        </div>
+
+                        <script>
+                            const canalRec = new BroadcastChannel('canal_palco');
+
+                            /* CADA LINHA DIGITADA (ENTER) VIRA UMA LINHA NA TELA, SEM QUEBRAR NO MEIO */
+                            function textoEmLinhas(texto) {
+                                const quebra = String.fromCharCode(10);
+                                const retorno = String.fromCharCode(13);
+                                return String(texto).split(retorno).join('').split(quebra).map(linha => {
+                                    const limpa = linha.trim()
+                                        .split('&').join('&amp;')
+                                        .split('<').join('&lt;')
+                                        .split('>').join('&gt;');
+                                    return '<div>' + (limpa === '' ? '&nbsp;' : limpa) + '</div>';
+                                }).join('');
+                            }
+
+                            function autoAjustarTexto(spanId, containerId, htmlTrecho, umaLinhaPorItem) {
+                                const span = document.getElementById(spanId);
+                                const container = document.getElementById(containerId);
+
+                                span.classList.toggle('modo-repertorio', !!umaLinhaPorItem);
+                                // NAS MÚSICAS, O TRECHO FICA DENTRO DE UM ÚNICO BLOCO DE TEXTO.
+                                // ASSIM AS CORES NÃO VIRAM "PEDAÇOS" SEPARADOS NEM CRIAM ESPAÇO EXTRA ENTRE AS LINHAS.
+                                if (umaLinhaPorItem) {
+                                    span.innerHTML = htmlTrecho || '&nbsp;';
+                                } else {
+                                    span.innerHTML = '<div class="texto-trecho">' + (htmlTrecho || '&nbsp;') + '</div>';
+                                }
+
+                                let fontSize = 220;
+                                const fonteMinima = umaLinhaPorItem ? 6 : 16;
+                                span.style.fontSize = fontSize + 'px';
+
+                                const algumaLinhaPassaDaLargura = () => {
+                                    const largura = container.clientWidth;
+                                    return Array.from(span.children).some(filho => filho.scrollWidth > largura);
+                                };
+
+                                requestAnimationFrame(() => {
+                                    while (
+                                        (span.scrollHeight > container.clientHeight || span.scrollWidth > container.clientWidth || algumaLinhaPassaDaLargura())
+                                        && fontSize > fonteMinima
+                                    ) {
+                                        fontSize -= 2;
+                                        span.style.fontSize = fontSize + 'px';
+                                    }
+                                });
+                            }
+
+                            /* ---------- ROLAGEM AUTOMÁTICA ---------- */
+                            let rol = null;          // ULTIMO ESTADO RECEBIDO
+                            let rolChave = '';
+                            let rolQuadro = null;
+                            let rolUltimaLinha = -1;
+
+                            let rolPesos = [];
+                            let rolSoma = [0];
+
+                            /* MEDE QUANTAS LINHAS DE TELA CADA LINHA DA LETRA OCUPA E AVISA O PAINEL */
+                            function medirPesos(r) {
+                                const linhas = document.getElementById('rolagemTexto').children;
+                                const fonte = parseFloat(document.getElementById('rolagemTexto').style.fontSize) || 16;
+                                const alturaLinha = fonte * 1.15;
+                                rolPesos = [];
+                                rolSoma = [0];
+                                for (let k = 0; k < linhas.length; k++) {
+                                    const w = Math.max(1, Math.round(linhas[k].offsetHeight / alturaLinha));
+                                    rolPesos.push(w);
+                                    rolSoma.push(rolSoma[k] + w);
+                                }
+                                canalRec.postMessage({ tipo: 'ALTURAS_ROLAGEM', chave: r.linhas.join('|'), pesos: rolPesos });
+                            }
+
+                            function rolLinhaParaTela(pos) {
+                                const n = rolPesos.length;
+                                if (!n) return pos;
+                                const i = Math.min(n - 1, Math.floor(pos));
+                                const f = Math.min(1, pos - i);
+                                return rolSoma[i] + f * (rolSoma[i + 1] - rolSoma[i]);
+                            }
+
+                            function rolTelaParaLinha(t) {
+                                const n = rolPesos.length;
+                                if (!n) return t;
+                                if (t <= 0) return 0;
+                                if (t >= rolSoma[n]) return n;
+                                let i = 0;
+                                while (i < n - 1 && rolSoma[i + 1] <= t) i++;
+                                return i + (t - rolSoma[i]) / (rolSoma[i + 1] - rolSoma[i]);
+                            }
+
+                            function montarRolagem(r) {
+                                const chave = r.linhas.join('|') + '#' + (r.escala || 1);
+                                const caixa = document.getElementById('rolagemSec');
+                                const texto = document.getElementById('rolagemTexto');
+                                if (chave !== rolChave) {
+                                    rolChave = chave;
+                                    rolUltimaLinha = -1;
+                                    rolPesos = [];
+                                    texto.innerHTML = r.linhas.map(function(l) { return '<div class="linha-rol">' + l + '</div>'; }).join('');
+                                }
+                                // CERCA DE 5 LINHAS VISÍVEIS NA TELA
+                                const novaFonte = Math.max(18, Math.round(caixa.clientHeight / 6 * (r.escala || 1))) + 'px';
+                                if (texto.style.fontSize !== novaFonte || rolPesos.length !== r.linhas.length) {
+                                    texto.style.fontSize = novaFonte;
+                                    medirPesos(r);
+                                }
+                            }
+
+                            function quadroRolagem() {
+                                cancelAnimationFrame(rolQuadro);
+                                if (!rol) return;
+                                const caixa = document.getElementById('rolagemSec');
+                                const linhas = document.getElementById('rolagemTexto').children;
+                                const n = linhas.length;
+                                if (!n) return;
+                                let pos = rol.pos0;
+                                if (rol.rodando) pos = rolTelaParaLinha(rolLinhaParaTela(rol.pos0) + (Date.now() - rol.t0) / (rol.spl * 1000));
+                                pos = Math.min(n - 1, Math.max(0, pos));
+                                const i = Math.floor(pos);
+                                const f = pos - i;
+                                const topo = linhas[i].offsetTop;
+                                const proximo = i + 1 < n ? linhas[i + 1].offsetTop : topo + linhas[i].offsetHeight;
+                                const y = topo + f * (proximo - topo);
+                                // A LINHA ATUAL FICA A UM TERÇO DA ALTURA (SEMPRE INTEIRA); AS JÁ CANTADAS FICAM ACIMA, APAGADAS
+                                const margem = caixa.clientHeight * 0.30;
+                                document.getElementById('rolagemTexto').style.transform = 'translateY(' + (margem - y).toFixed(1) + 'px)';
+                                if (i !== rolUltimaLinha) {
+                                    rolUltimaLinha = i;
+                                    for (let k = 0; k < n; k++) linhas[k].classList.toggle('passou', k < i);
+                                }
+                                if (rol.rodando && ((rol.spl > 0 && pos < n - 1) || (rol.spl < 0 && pos > 0))) rolQuadro = requestAnimationFrame(quadroRolagem);
+                            }
+
+                            function aplicarRolagem(r) {
+                                const caixa = document.getElementById('rolagemSec');
+                                const normal = document.getElementById('containerTrecho');
+                                if (!r) {
+                                    rol = null;
+                                    cancelAnimationFrame(rolQuadro);
+                                    caixa.style.display = 'none';
+                                    normal.style.display = 'flex';
+                                    return false;
+                                }
+                                caixa.style.display = 'block';
+                                normal.style.display = 'none';
+                                rol = r;
+                                montarRolagem(r);
+                                quadroRolagem();
+                                return true;
+                            }
+
+                            window.addEventListener('resize', function() { if (rol) { montarRolagem(rol); quadroRolagem(); } });
+
+                            canalRec.onmessage = function(e) {
+                                if (!e.data || e.data.tipo !== 'ATUALIZAR') return;
+                                const d = e.data;
+                                
+                                document.getElementById('secTimer').innerText = d.tempo;
+                                
+                                const logoEl = document.getElementById('secLogo');
+                                if (d.logo) {
+                                    logoEl.src = d.logo;
+                                    logoEl.style.display = 'block';
+                                } else {
+                                    logoEl.style.display = 'none';
+                                }
+
+                                if (!aplicarRolagem(d.rolagem)) {
+                                    autoAjustarTexto('secLyricText', 'containerTrecho', d.trechoAtual, d.ehRepertorio);
+                                }
+
+                                const prefEl = document.getElementById('secPrefeito');
+                                if (d.emAvisoPrefeito) {
+                                    prefEl.style.display = 'flex';
+                                    autoAjustarTexto('secPrefeitoTexto', 'containerPrefeito', textoEmLinhas(d.prefeito || 'AVISOS'), true);
+                                } else {
+                                    prefEl.style.display = 'none';
+                                }
+
+                                const emergEl = document.getElementById('secEmergencia');
+                                if (d.emergencia) {
+                                    emergEl.style.display = 'flex';
+                                    autoAjustarTexto('secEmergenciaTexto', 'containerEmergencia', textoEmLinhas(d.textoEmergencia || 'ATENÇÃO: AVISO DE EMERGÊNCIA!'), true);
+                                } else {
+                                    emergEl.style.display = 'none';
+                                }
+                            };
+
+                            canalRec.postMessage({ tipo: 'PEDIR_ESTADO' });
+
+                            document.body.onclick = () => {
+                                if (!document.fullscreenElement) {
+                                    document.documentElement.requestFullscreen().catch(()=>{});
+                                }
+                            };
+                        <\/script>
+                    </body>
+                    </html>
+                `;
+
+                segundaJanela.document.open();
+                segundaJanela.document.write(codigoTelaSecundaria);
+                segundaJanela.document.close();
+            }
+        }
+
+        /* SALVA UM ARQUIVO HTML COMPLETO, COM MÚSICAS, REPERTÓRIO E LOGO EMBUTIDOS (A SENHA NÃO VAI JUNTO) */
+        function salvarOffline() {
+            salvarNoStorage();
+
+            const copia = document.documentElement.cloneNode(true);
+
+            // ARQUIVO SEMPRE ABRE TRAVADO NA TELA DE SENHA E COM OS MODAIS FECHADOS
+            const login = copia.querySelector('#loginScreen');
+            if (login) login.style.display = 'flex';
+            const erro = copia.querySelector('#mensagemErro');
+            if (erro) erro.style.display = 'none';
+            copia.querySelectorAll('#modalEdicao, #modalRepertorio, #modalListaRepertorios').forEach(m => m.style.display = 'none');
+
+            // LIMPA O QUE É REDESENHADO AUTOMATICAMENTE AO ABRIR (EVITA DUPLICAR O LOGO NO ARQUIVO)
+            const logoPrev = copia.querySelector('#logoPreview');
+            if (logoPrev) logoPrev.innerHTML = '+ CARREGAR LOGO';
+            const lista = copia.querySelector('#songList');
+            if (lista) lista.innerHTML = '';
+            const trechos = copia.querySelector('#lyricDisplay');
+            if (trechos) trechos.innerHTML = '<div class="trecho-block active"><div class="lyric-line">SELECIONE UMA MÚSICA OU O REPERTÓRIO AO LADO</div></div>';
+            const btnAutoCopia = copia.querySelector('#btnAuto');
+            if (btnAutoCopia) { btnAutoCopia.classList.remove('auto-ligado', 'auto-pausado'); btnAutoCopia.textContent = '⏸ PAUSADO'; }
+            const barraCopia = copia.querySelector('#barraProgressoAuto');
+            if (barraCopia) barraCopia.style.width = '0%';
+            copia.querySelectorAll('.btn-active, .active').forEach(el => {
+                if (el.tagName === 'BUTTON') el.classList.remove('btn-active', 'active');
+            });
+
+            // EMBUTE OS DADOS NO ARQUIVO
+            const antigo = copia.querySelector('#dadosEmbutidos');
+            if (antigo) antigo.remove();
+            const dados = {
+                musicas: listaMusicas,
+                nomes: listaNomes,
+                logo: logoBandaData,
+                repertorio: repertorioHtml,
+                repertorios: listaRepertorios,
+                repertorioAtual: repertorioAtualNome,
+                avisoAutoridades: document.getElementById('prefeitoText').value,
+                avisoEmergencia: document.getElementById('emergenciaText').value,
+                velocidades: velocidadesMusicas
+            };
+            const scriptDados = document.createElement('script');
+            scriptDados.type = 'application/json';
+            scriptDados.id = 'dadosEmbutidos';
+            scriptDados.textContent = JSON.stringify(dados).replace(/</g, '\\u003c');
+            copia.querySelector('body').appendChild(scriptDados);
+
+            const htmlConteudo = '<!DOCTYPE html>\n' + copia.outerHTML;
+            const blob = new Blob([htmlConteudo], { type: 'text/html' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'sistema_palco.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }
+
+        function salvarNoStorage() {
+            localStorage.setItem('palco_musicas', JSON.stringify(listaMusicas));
+            localStorage.setItem('palco_nomes', JSON.stringify(listaNomes));
+            localStorage.setItem('palco_logo', logoBandaData);
+            localStorage.setItem('palco_repertorio_html', repertorioHtml);
+            localStorage.setItem('palco_repertorios', JSON.stringify(listaRepertorios));
+            localStorage.setItem('palco_repertorio_atual', repertorioAtualNome);
+            localStorage.setItem('palco_velocidades', JSON.stringify(velocidadesMusicas));
+            salvarAvisos();
+        }
+
+        function carregarDoStorage() {
+            verificarSenhaInicial();
+
+            let m = localStorage.getItem('palco_musicas');
+            let n = localStorage.getItem('palco_nomes');
+            let l = localStorage.getItem('palco_logo');
+            let rh = localStorage.getItem('palco_repertorio_html');
+
+            // SE ESTE NAVEGADOR AINDA NÃO TEM DADOS, USA OS QUE VIERAM EMBUTIDOS NO ARQUIVO
+            let veioDoArquivo = false;
+            let avisosDoArquivo = null;
+            const embutido = document.getElementById('dadosEmbutidos');
+            if (embutido && (!m || !n || JSON.parse(n || '[]').length === 0)) {
+                try {
+                    const d = JSON.parse(embutido.textContent);
+                    m = JSON.stringify(d.musicas || {});
+                    n = JSON.stringify(d.nomes || []);
+                    if (!l) l = d.logo || '';
+                    if (!rh) rh = d.repertorio || '';
+                    avisosDoArquivo = d;
+                    veioDoArquivo = true;
+                } catch (erro) {
+                    console.error('ERRO AO LER DADOS EMBUTIDOS', erro);
+                }
+            }
+
+            if (m && n) {
+                listaMusicas = JSON.parse(m);
+                listaNomes = JSON.parse(n);
+                renderizarLista();
+                if (listaNomes.length > 0) {
+                    selecionarPorIndice(0);
+                }
+            }
+
+            if (l) {
+                logoBandaData = l;
+                exibirLogoPreview(logoBandaData);
+            }
+
+            if (rh) {
+                repertorioHtml = rh;
+            }
+
+            // VÁRIOS REPERTÓRIOS SALVOS (VERSÕES ANTIGAS TINHAM SÓ UM: VIRA "REPERTÓRIO PRINCIPAL")
+            let rps = null;
+            try { rps = JSON.parse(localStorage.getItem('palco_repertorios') || 'null'); } catch (erro) { rps = null; }
+            let rpAtual = localStorage.getItem('palco_repertorio_atual');
+            if (!rps && avisosDoArquivo && avisosDoArquivo.repertorios && typeof avisosDoArquivo.repertorios === 'object') {
+                rps = avisosDoArquivo.repertorios;
+                rpAtual = avisosDoArquivo.repertorioAtual || '';
+            }
+            if (!rps || typeof rps !== 'object') {
+                rps = {};
+                if (!repertorioVazio(repertorioHtml)) {
+                    rps['REPERTÓRIO PRINCIPAL'] = repertorioHtml;
+                    rpAtual = 'REPERTÓRIO PRINCIPAL';
+                }
+            }
+            listaRepertorios = rps;
+            if (!rpAtual || listaRepertorios[rpAtual] === undefined) {
+                rpAtual = nomesRepertoriosOrdenados()[0] || '';
+            }
+            repertorioAtualNome = rpAtual;
+            repertorioHtml = rpAtual ? listaRepertorios[rpAtual] : "<div><br></div>";
+            atualizarNomeRepertorioNaTela();
+            localStorage.setItem('palco_repertorios', JSON.stringify(listaRepertorios));
+            localStorage.setItem('palco_repertorio_atual', repertorioAtualNome);
+            localStorage.setItem('palco_repertorio_html', repertorioHtml);
+
+            // TEXTOS DOS AVISOS DE AUTORIDADES E EMERGÊNCIA
+            let avAut = localStorage.getItem('palco_aviso_autoridades');
+            let avEmg = localStorage.getItem('palco_aviso_emergencia');
+            if (avAut === null && avisosDoArquivo && typeof avisosDoArquivo.avisoAutoridades === 'string') avAut = avisosDoArquivo.avisoAutoridades;
+            if (avEmg === null && avisosDoArquivo && typeof avisosDoArquivo.avisoEmergencia === 'string') avEmg = avisosDoArquivo.avisoEmergencia;
+            if (avAut !== null) {
+                document.getElementById('prefeitoText').value = avAut;
+                avisoPrefeitoAtual = avAut;
+            }
+            if (avEmg !== null) {
+                document.getElementById('emergenciaText').value = avEmg;
+            }
+
+            // VELOCIDADE DE CADA MÚSICA (VINDA DE UM ARQUIVO DE BACKUP, SE ESTE COMPUTADOR AINDA NÃO TEM)
+            if (localStorage.getItem('palco_velocidades') === null && avisosDoArquivo && avisosDoArquivo.velocidades && typeof avisosDoArquivo.velocidades === 'object') {
+                velocidadesMusicas = avisosDoArquivo.velocidades;
+                localStorage.setItem('palco_velocidades', JSON.stringify(velocidadesMusicas));
+            }
+
+            if (veioDoArquivo) {
+                salvarNoStorage();
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('loginScreen').style.display !== 'none') return;
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F') &&
+                document.getElementById('modalEdicao').style.display !== 'flex' &&
+                document.getElementById('modalRepertorio').style.display !== 'flex' &&
+                document.getElementById('modalListaRepertorios').style.display !== 'flex') {
+                e.preventDefault();
+                const campo = document.getElementById('pesquisaMusica');
+                campo.focus();
+                campo.select();
+                return;
+            }
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable || musicaEmEdicao || document.getElementById('modalRepertorio').style.display === 'flex' || document.getElementById('modalListaRepertorios').style.display === 'flex' || document.getElementById('modalEdicao').style.display === 'flex') return;
+
+            // COMMAND + ⬆️ / ⬇️ (MAC) OU CTRL + ⬆️ / ⬇️ (WINDOWS): MÚSICA ANTERIOR / PRÓXIMA
+            if ((e.metaKey || e.ctrlKey) && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                e.preventDefault();
+                irParaMusica(e.key === 'ArrowDown' ? 1 : -1);
+                return;
+            }
+
+            // SETA PARA CIMA (OU DIREITA) ADIANTA A LETRA; SETA PARA BAIXO (OU ESQUERDA) VOLTA
+            if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                if (autoPodeRodar()) apertarSeta(1); else avancarTrecho();
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                if (autoPodeRodar()) apertarSeta(-1); else voltarTrecho();
+            } else if (e.key === 'PageDown') {
+                e.preventDefault();
+                irParaMusica(1);
+            } else if (e.key === 'PageUp') {
+                e.preventDefault();
+                irParaMusica(-1);
+            } else if (e.key === ' ' || e.code === 'Space') {
+                e.preventDefault();
+                pausarOuContinuarAuto();
+            } else if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') {
+                e.preventDefault();
+                mudarVelocidade(1);
+            } else if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
+                e.preventDefault();
+                mudarVelocidade(-1);
+            }
+        });
+
+        /* PULA PARA A MÚSICA ANTERIOR (-1) OU PRÓXIMA (+1) DA LISTA */
+        function irParaMusica(direcao) {
+            if (listaNomes.length === 0) return;
+            let destino;
+            if (exibindoRepertorio || indiceAtual < 0) {
+                destino = 0;
+            } else {
+                destino = indiceAtual + direcao;
+                if (destino < 0 || destino > listaNomes.length - 1) return;
+            }
+            selecionarPorIndice(destino);
+            const ativo = document.querySelectorAll('.song-item')[destino];
+            if (ativo) ativo.scrollIntoView({ block: 'nearest' });
+        }
+
+        window.onload = carregarDoStorage;
+    </script>
+
+</body></html>

@@ -1,0 +1,59 @@
+{
+  "name": "sistema-palco",
+  "productName": "Sistema Palco",
+  "version": "1.0.17",
+  "description": "Sistema Palco - Teleprompter para shows",
+  "author": "Sistema Palco",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --universal --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.sistemapalco.teleprompter",
+    "productName": "Sistema Palco",
+    "copyright": "Sistema Palco",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "build/icon.png"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "instaladores"
+    },
+    "artifactName": "Sistema-Palco-${version}-${os}.${ext}",
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sistema Palco",
+      "uninstallDisplayName": "Sistema Palco",
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png",
+      "category": "public.app-category.music",
+      "identity": null
+    },
+    "dmg": {
+      "title": "Sistema Palco"
+    }
+  }
+}
