@@ -1,0 +1,34 @@
+name: Gerar instaladores
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  instalador:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sistema: windows-latest
+            comando: dist:win
+            arquivo: instaladores/*.exe
+          - sistema: macos-latest
+            comando: dist:mac
+            arquivo: instaladores/*.dmg
+    runs-on: ${{ matrix.sistema }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run ${{ matrix.comando }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Instalador-${{ runner.os }}
+          path: ${{ matrix.arquivo }}
+          retention-days: 1
