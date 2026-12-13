@@ -453,13 +453,24 @@
             gap: 12px;
         }
 
+        /* ESTADO À ESQUERDA | VELOCIDADE NO CENTRO | TAMANHO DA LETRA À DIREITA */
         .barra-auto {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .grupo-auto {
             display: flex;
             align-items: center;
             gap: 6px;
-            margin-top: 6px;
-            flex-wrap: wrap;
         }
+
+        .grupo-esq { justify-content: flex-start; }
+        .grupo-centro { justify-content: center; }
+        .grupo-dir { justify-content: flex-end; }
 
         .barra-auto button {
             padding: 5px 12px;
@@ -506,9 +517,9 @@
         }
 
         .progresso-auto {
-            flex: 1;
-            min-width: 80px;
-            height: 6px;
+            width: 100%;
+            margin: 6px 0 4px;
+            height: 5px;
             background: #1a1a1a;
             border: 1px solid #333;
             border-radius: 3px;
@@ -718,15 +729,21 @@
                 <h2>LETRA DA MÚSICA / REPERTÓRIO (CLIQUE NUM BLOCO PARA PULAR PARA ELE)<br><span style="color:#888; font-size:10px;">ESPAÇO: ROLAR / PAUSAR &nbsp;|&nbsp; + / −: VELOCIDADE &nbsp;|&nbsp; SETA ⬆️: ADIANTAR / ⬇️: VOLTAR &nbsp;|&nbsp; MÚSICA ANTERIOR / PRÓXIMA: PAGE UP / PAGE DOWN, CTRL + ⬆️⬇️ (WINDOWS) OU COMMAND + ⬆️⬇️ (MAC)</span></h2>
             </div>
             <div class="barra-auto">
-                <span id="btnAuto" class="estado-auto" onclick="pausarOuContinuarAuto()" title="Clique ou aperte ESPAÇO para rolar / pausar">⏸ PAUSADO</span>
-                <button class="btn-vel" onclick="mudarVelocidade(-1)" title="Mais devagar (tecla −)">−</button>
-                <span class="vel-auto" id="velocidadeAuto"></span>
-                <button class="btn-vel" onclick="mudarVelocidade(1)" title="Mais rápido (tecla +)">+</button>
-                <button class="btn-vel" onclick="mudarTamanhoLetra(-1)" title="Letra menor no telão">A−</button>
-                <span class="vel-auto" id="tamanhoLetraAuto" style="min-width: 90px;"></span>
-                <button class="btn-vel" onclick="mudarTamanhoLetra(1)" title="Letra maior no telão">A+</button>
-                <div class="progresso-auto"><div id="barraProgressoAuto"></div></div>
+                <div class="grupo-auto grupo-esq">
+                    <span id="btnAuto" class="estado-auto" onclick="pausarOuContinuarAuto()" title="Clique ou aperte ESPAÇO para rolar / pausar">⏸ PAUSADO</span>
+                </div>
+                <div class="grupo-auto grupo-centro">
+                    <button class="btn-vel" onclick="mudarVelocidade(-1)" title="Mais devagar (tecla −)">−</button>
+                    <span class="vel-auto" id="velocidadeAuto"></span>
+                    <button class="btn-vel" onclick="mudarVelocidade(1)" title="Mais rápido (tecla +)">+</button>
+                </div>
+                <div class="grupo-auto grupo-dir">
+                    <button class="btn-vel" onclick="mudarTamanhoLetra(-1)" title="Letra menor no telão">A−</button>
+                    <span class="vel-auto" id="tamanhoLetraAuto" style="min-width: 90px;"></span>
+                    <button class="btn-vel" onclick="mudarTamanhoLetra(1)" title="Letra maior no telão">A+</button>
+                </div>
             </div>
+            <div class="progresso-auto"><div id="barraProgressoAuto"></div></div>
             <div class="lyric-preview" id="lyricDisplay">
                 <div class="trecho-block active"><div class="lyric-line">SELECIONE UMA MÚSICA OU O REPERTÓRIO AO LADO</div></div>
             </div>
