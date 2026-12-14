@@ -484,17 +484,45 @@
             line-height: 1;
         }
 
+        .seletor-modo {
+            display: flex;
+            border: 2px solid #00FF00;
+            border-radius: 4px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .seletor-modo button {
+            border: none;
+            border-radius: 0;
+            padding: 6px 10px;
+            font-size: 11px;
+            background: transparent;
+            color: #00FF00;
+        }
+
+        .seletor-modo button.modo-ativo {
+            background: #00FF00;
+            color: #000;
+        }
+
+        .grupo-auto.desativado {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
         .estado-auto {
             display: inline-block;
-            min-width: 210px;
+            min-width: 150px;
             text-align: center;
-            padding: 6px 10px;
+            padding: 6px 8px;
             border: 2px solid #00FF00;
             border-radius: 4px;
             color: #00FF00;
             font-size: 12px;
             cursor: pointer;
             user-select: none;
+            white-space: nowrap;
         }
 
         #btnAuto.auto-ligado {
@@ -726,18 +754,22 @@
 
         <div class="box">
             <div class="box-header">
-                <h2>LETRA DA MÚSICA / REPERTÓRIO (CLIQUE NUM BLOCO PARA PULAR PARA ELE)<br><span style="color:#888; font-size:10px;">ESPAÇO: ROLAR / PAUSAR &nbsp;|&nbsp; + / −: VELOCIDADE &nbsp;|&nbsp; SETA ⬆️: ADIANTAR / ⬇️: VOLTAR &nbsp;|&nbsp; MÚSICA ANTERIOR / PRÓXIMA: PAGE UP / PAGE DOWN, CTRL + ⬆️⬇️ (WINDOWS) OU COMMAND + ⬆️⬇️ (MAC)</span></h2>
+                <h2>LETRA DA MÚSICA / REPERTÓRIO (CLIQUE NUM BLOCO PARA PULAR PARA ELE)<br><span style="color:#888; font-size:10px;">AUTOMÁTICO: ESPAÇO ROLA / PAUSA · + / − VELOCIDADE · ⬆️⬇️ AJUSTAM &nbsp;|&nbsp; MANUAL: ⬆️⬇️ TROCAM A ESTROFE &nbsp;|&nbsp; MÚSICA ANTERIOR / PRÓXIMA: PAGE UP / DOWN OU CTRL / COMMAND + ⬆️⬇️</span></h2>
             </div>
             <div class="barra-auto">
                 <div class="grupo-auto grupo-esq">
+                    <div class="seletor-modo">
+                        <button id="btnModoAuto" onclick="definirModo('auto')" title="Letra rolando sozinha, linha por linha">AUTOMÁTICO</button>
+                        <button id="btnModoManual" onclick="definirModo('manual')" title="Uma estrofe por vez; as setas trocam a estrofe">MANUAL</button>
+                    </div>
                     <span id="btnAuto" class="estado-auto" onclick="pausarOuContinuarAuto()" title="Clique ou aperte ESPAÇO para rolar / pausar">⏸ PAUSADO</span>
                 </div>
-                <div class="grupo-auto grupo-centro">
+                <div class="grupo-auto grupo-centro" id="grupoVelocidade">
                     <button class="btn-vel" onclick="mudarVelocidade(-1)" title="Mais devagar (tecla −)">−</button>
                     <span class="vel-auto" id="velocidadeAuto"></span>
                     <button class="btn-vel" onclick="mudarVelocidade(1)" title="Mais rápido (tecla +)">+</button>
                 </div>
-                <div class="grupo-auto grupo-dir">
+                <div class="grupo-auto grupo-dir" id="grupoTamanho">
                     <button class="btn-vel" onclick="mudarTamanhoLetra(-1)" title="Letra menor no telão">A−</button>
                     <span class="vel-auto" id="tamanhoLetraAuto" style="min-width: 90px;"></span>
                     <button class="btn-vel" onclick="mudarTamanhoLetra(1)" title="Letra maior no telão">A+</button>
@@ -1354,6 +1386,8 @@
             }
         }
 
+        let modoAutoAntesDoRepertorio = true;
+        let blocoAntesDoRepertorio = 0;
         let musicaAntesDoRepertorio = null;   // MÚSICA QUE ESTAVA NA TELA (CONTINUA ROLANDO POR TRÁS)
         let manterPosicaoAuto = false;        // AO VOLTAR DO REPERTÓRIO, NÃO RECOMEÇA A MÚSICA
 
@@ -1369,6 +1403,8 @@
                 }
                 btn.classList.add('active');
                 musicaAntesDoRepertorio = indiceAtual >= 0 ? listaNomes[indiceAtual] : null;
+                modoAutoAntesDoRepertorio = autoAtivo;
+                blocoAntesDoRepertorio = indiceTrechoAtual;
                 indiceAtual = -1;
                 renderizarLista();
                 trechosMusicaAtual = processarRepertorioEmBlocos(repertorioHtml);
@@ -1382,9 +1418,16 @@
                     // VOLTA PARA A MESMA MÚSICA, NO PONTO EM QUE ELA ESTARIA (ELA CONTINUOU ROLANDO)
                     indiceAtual = idxVolta;
                     trechosMusicaAtual = processarTextoEmTrechos(musicaAtual);
-                    const linha = linhasAuto[Math.floor(posAtualAuto())];
-                    indiceTrechoAtual = linha ? linha.bloco : 0;
-                    manterPosicaoAuto = true;
+                    if (modoAutoAntesDoRepertorio && linhasAuto.length) {
+                        // ESTAVA NO AUTOMÁTICO: A MÚSICA CONTINUOU ROLANDO; VOLTA NO PONTO EM QUE ESTARIA
+                        const linha = linhasAuto[Math.floor(posAtualAuto())];
+                        indiceTrechoAtual = linha ? linha.bloco : 0;
+                        manterPosicaoAuto = autoAtivo;
+                    } else {
+                        // ESTAVA NO MANUAL: VOLTA NA MESMA ESTROFE
+                        indiceTrechoAtual = Math.min(blocoAntesDoRepertorio, trechosMusicaAtual.length - 1);
+                        manterPosicaoAuto = false;
+                    }
                     renderizarLista();
                     renderizarTrechos();
                     const ativo = document.querySelectorAll('.song-item')[indiceAtual];
@@ -1894,7 +1937,8 @@
            LIGADA: A TELA DO CANTOR MOSTRA A MÚSICA INTEIRA CORRIDA, SEM ESPAÇO ENTRE AS ESTROFES,
            SUBINDO LINHA POR LINHA. A POSIÇÃO É CONTADA EM "LINHAS" (COM FRAÇÃO).
            POSIÇÃO ATUAL = autoPos0 + TEMPO DESDE autoT0 / SEGUNDOS POR LINHA (QUANDO RODANDO). */
-        let autoAtivo = true;      // VERSÃO SÓ AUTOMÁTICA: A LETRA SEMPRE ROLA COMO TELEPROMPTER
+        let autoAtivo = true;      // true = AUTOMÁTICO (ROLAGEM CORRIDA); false = MANUAL (UMA ESTROFE POR VEZ)
+        try { autoAtivo = localStorage.getItem('palco_modo') !== 'manual'; } catch (erro) {}
         let autoPausado = true;    // CADA MÚSICA COMEÇA PARADA; O ESPAÇO COMEÇA A ROLAR
         let escalaLetra = 1;       // TAMANHO DA LETRA NO TELÃO (1 = 100%)
         let velocidadesMusicas = {};   // NOME DA MÚSICA -> SEGUNDOS POR LINHA (CADA MÚSICA GUARDA A SUA)
@@ -1923,6 +1967,7 @@
         /* A− / A+: TAMANHO DA LETRA NO TELÃO, DE 50% A 200% */
         function mudarTamanhoLetra(direcao) {
             if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+            if (!autoAtivo) return;
             const novo = Math.min(2, Math.max(0.5, Math.round((escalaLetra + direcao * 0.1) * 10) / 10));
             if (novo === escalaLetra) return;
             escalaLetra = novo;
@@ -2081,6 +2126,26 @@
             lacoAuto();
         }
 
+        /* SELETOR AUTOMÁTICO / MANUAL */
+        function definirModo(modo) {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+            const querAuto = modo === 'auto';
+            if (querAuto === autoAtivo) return;
+            autoAtivo = querAuto;
+            try { localStorage.setItem('palco_modo', querAuto ? 'auto' : 'manual'); } catch (erro) {}
+            if (autoAtivo) {
+                autoPausado = true;            // ENTRA NO AUTOMÁTICO PARADO; O ESPAÇO COMEÇA A ROLAR
+                reiniciarAutoNoTrecho();
+            } else {
+                cancelAnimationFrame(autoFrame);
+                autoRodando = false;
+                splSegurando = null;
+                renderizarTrechos();           // MANUAL: MOSTRA A ESTROFE ONDE A ROLAGEM ESTAVA
+            }
+            atualizarUIAuto();
+            desenharProgresso();
+        }
+
         function alternarAutomatico() {
             if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
             autoAtivo = !autoAtivo;
@@ -2164,7 +2229,7 @@
         /* +1 = MAIS RÁPIDO (MENOS SEGUNDOS POR LINHA), -1 = MAIS DEVAGAR */
         function mudarVelocidade(direcao) {
             if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
-            if (splSegurando !== null) return;
+            if (splSegurando !== null || !autoAtivo) return;
             const novo = Math.min(15, Math.max(0.5, Math.round((segundosPorLinha - direcao * 0.5) * 2) / 2));
             if (novo === segundosPorLinha) return;
             if (autoPodeRodar()) fixarPosAuto(posAtualAuto());
@@ -2199,6 +2264,22 @@
             if (!btn) return;
             btn.classList.toggle('auto-ligado', autoAtivo && !autoPausado);
             btn.classList.toggle('auto-pausado', autoAtivo && autoPausado);
+            const bA = document.getElementById('btnModoAuto');
+            const bM = document.getElementById('btnModoManual');
+            if (bA) bA.classList.toggle('modo-ativo', autoAtivo);
+            if (bM) bM.classList.toggle('modo-ativo', !autoAtivo);
+            const gV = document.getElementById('grupoVelocidade');
+            const gT = document.getElementById('grupoTamanho');
+            if (gV) gV.classList.toggle('desativado', !autoAtivo);
+            if (gT) gT.classList.toggle('desativado', !autoAtivo);
+            const barraProg = document.querySelector('.progresso-auto');
+            if (barraProg) barraProg.style.visibility = autoAtivo ? 'visible' : 'hidden';
+            if (!autoAtivo) {
+                const tamM = document.getElementById('tamanhoLetraAuto');
+                if (tamM) tamM.textContent = 'LETRA: ' + Math.round(escalaLetra * 100) + '%';
+                btn.textContent = exibindoRepertorio ? 'REPERTÓRIO NA TELA' : '✋ ⬆️⬇️ = ESTROFE';
+                return;
+            }
             const tam = document.getElementById('tamanhoLetraAuto');
             if (tam) tam.textContent = 'LETRA: ' + Math.round(escalaLetra * 100) + '%';
             if (exibindoRepertorio) {
@@ -2778,6 +2859,7 @@
             const trechos = copia.querySelector('#lyricDisplay');
             if (trechos) trechos.innerHTML = '<div class="trecho-block active"><div class="lyric-line">SELECIONE UMA MÚSICA OU O REPERTÓRIO AO LADO</div></div>';
             const btnAutoCopia = copia.querySelector('#btnAuto');
+            copia.querySelectorAll('.modo-ativo, .desativado').forEach(el => el.classList.remove('modo-ativo', 'desativado'));
             if (btnAutoCopia) { btnAutoCopia.classList.remove('auto-ligado', 'auto-pausado'); btnAutoCopia.textContent = '⏸ PAUSADO'; }
             const barraCopia = copia.querySelector('#barraProgressoAuto');
             if (barraCopia) barraCopia.style.width = '0%';
