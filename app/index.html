@@ -1941,6 +1941,8 @@
         try { autoAtivo = localStorage.getItem('palco_modo') !== 'manual'; } catch (erro) {}
         let autoPausado = true;    // CADA MÚSICA COMEÇA PARADA; O ESPAÇO COMEÇA A ROLAR
         let escalaLetra = 1;       // TAMANHO DA LETRA NO TELÃO (1 = 100%)
+        let escalaManual = 1;      // TAMANHO NO MODO MANUAL: 1 = MAIOR TAMANHO QUE CABE NA TELA; MENOS = LETRA MENOR
+        try { const tm = parseFloat(localStorage.getItem('palco_tamanho_manual')); if (tm >= 0.5 && tm <= 1) escalaManual = tm; } catch (erro) {}
         let velocidadesMusicas = {};   // NOME DA MÚSICA -> SEGUNDOS POR LINHA (CADA MÚSICA GUARDA A SUA)
         let splSegurando = null;       // VELOCIDADE TEMPORÁRIA ENQUANTO UMA SETA ESTÁ SEGURADA
         // QUANTAS LINHAS DE TELA CADA LINHA DA LETRA OCUPA NO TELÃO (LINHA COMPRIDA QUEBRA EM 2, 3...).
@@ -1967,7 +1969,15 @@
         /* A− / A+: TAMANHO DA LETRA NO TELÃO, DE 50% A 200% */
         function mudarTamanhoLetra(direcao) {
             if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
-            if (!autoAtivo) return;
+            if (!autoAtivo) {
+                const novoM = Math.min(1, Math.max(0.5, Math.round((escalaManual + direcao * 0.1) * 10) / 10));
+                if (novoM === escalaManual) return;
+                escalaManual = novoM;
+                try { localStorage.setItem('palco_tamanho_manual', String(novoM)); } catch (erro) {}
+                atualizarUIAuto();
+                enviarEstadoParaSegundaTela();
+                return;
+            }
             const novo = Math.min(2, Math.max(0.5, Math.round((escalaLetra + direcao * 0.1) * 10) / 10));
             if (novo === escalaLetra) return;
             escalaLetra = novo;
@@ -2271,12 +2281,12 @@
             const gV = document.getElementById('grupoVelocidade');
             const gT = document.getElementById('grupoTamanho');
             if (gV) gV.classList.toggle('desativado', !autoAtivo);
-            if (gT) gT.classList.toggle('desativado', !autoAtivo);
+            if (gT) gT.classList.remove('desativado');
             const barraProg = document.querySelector('.progresso-auto');
             if (barraProg) barraProg.style.visibility = autoAtivo ? 'visible' : 'hidden';
             if (!autoAtivo) {
                 const tamM = document.getElementById('tamanhoLetraAuto');
-                if (tamM) tamM.textContent = 'LETRA: ' + Math.round(escalaLetra * 100) + '%';
+                if (tamM) tamM.textContent = 'LETRA: ' + Math.round(escalaManual * 100) + '%' + (escalaManual >= 1 ? ' (MÁX.)' : '');
                 btn.textContent = exibindoRepertorio ? 'REPERTÓRIO NA TELA' : '✋ ⬇️ PRÓXIMA ESTROFE';
                 return;
             }
@@ -2402,6 +2412,7 @@
                 trechoAtual: trechoBruto,
                 ehRepertorio: exibindoRepertorio,
                 rolagem: dadosRolagemParaTela2(),
+                escalaManual: escalaManual,
                 prefeito: avisoPrefeitoAtual,
                 emAvisoPrefeito: emAvisoPrefeito,
                 emergencia: emEmergencia,
@@ -2647,7 +2658,7 @@
                                 }).join('');
                             }
 
-                            function autoAjustarTexto(spanId, containerId, htmlTrecho, umaLinhaPorItem) {
+                            function autoAjustarTexto(spanId, containerId, htmlTrecho, umaLinhaPorItem, escala) {
                                 const span = document.getElementById(spanId);
                                 const container = document.getElementById(containerId);
 
@@ -2676,6 +2687,10 @@
                                     ) {
                                         fontSize -= 2;
                                         span.style.fontSize = fontSize + 'px';
+                                    }
+                                    // MODO MANUAL: A− / A+ (100% = MAIOR TAMANHO QUE CABE NA TELA)
+                                    if (escala && escala < 1) {
+                                        span.style.fontSize = Math.max(14, Math.round(fontSize * escala)) + 'px';
                                     }
                                 });
                             }
@@ -2800,7 +2815,7 @@
                                 }
 
                                 if (!aplicarRolagem(d.rolagem)) {
-                                    autoAjustarTexto('secLyricText', 'containerTrecho', d.trechoAtual, d.ehRepertorio);
+                                    autoAjustarTexto('secLyricText', 'containerTrecho', d.trechoAtual, d.ehRepertorio, d.ehRepertorio ? 1 : d.escalaManual);
                                 }
 
                                 const prefEl = document.getElementById('secPrefeito');
