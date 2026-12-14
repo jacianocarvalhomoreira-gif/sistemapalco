@@ -754,7 +754,7 @@
 
         <div class="box">
             <div class="box-header">
-                <h2>LETRA DA MÚSICA / REPERTÓRIO (CLIQUE NUM BLOCO PARA PULAR PARA ELE)<br><span style="color:#888; font-size:10px;">AUTOMÁTICO: ESPAÇO ROLA / PAUSA · + / − VELOCIDADE · ⬆️⬇️ AJUSTAM &nbsp;|&nbsp; MANUAL: ⬆️⬇️ TROCAM A ESTROFE &nbsp;|&nbsp; MÚSICA ANTERIOR / PRÓXIMA: PAGE UP / DOWN OU CTRL / COMMAND + ⬆️⬇️</span></h2>
+                <h2>LETRA DA MÚSICA / REPERTÓRIO (CLIQUE NUM BLOCO PARA PULAR PARA ELE)<br><span style="color:#888; font-size:10px;">AUTOMÁTICO: ESPAÇO ROLA / PAUSA · + / − VELOCIDADE · ⬆️⬇️ AJUSTAM &nbsp;|&nbsp; MANUAL: ⬇️ PRÓXIMA ESTROFE / ⬆️ ANTERIOR &nbsp;|&nbsp; MÚSICA ANTERIOR / PRÓXIMA: PAGE UP / DOWN OU CTRL / COMMAND + ⬆️⬇️</span></h2>
             </div>
             <div class="barra-auto">
                 <div class="grupo-auto grupo-esq">
@@ -2277,7 +2277,7 @@
             if (!autoAtivo) {
                 const tamM = document.getElementById('tamanhoLetraAuto');
                 if (tamM) tamM.textContent = 'LETRA: ' + Math.round(escalaLetra * 100) + '%';
-                btn.textContent = exibindoRepertorio ? 'REPERTÓRIO NA TELA' : '✋ ⬆️⬇️ = ESTROFE';
+                btn.textContent = exibindoRepertorio ? 'REPERTÓRIO NA TELA' : '✋ ⬇️ PRÓXIMA ESTROFE';
                 return;
             }
             const tam = document.getElementById('tamanhoLetraAuto');
@@ -3024,13 +3024,17 @@
                 return;
             }
 
-            // SETA PARA CIMA (OU DIREITA) ADIANTA A LETRA; SETA PARA BAIXO (OU ESQUERDA) VOLTA
-            if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+            // ROLAGEM AUTOMÁTICA: SETA PARA CIMA (OU DIREITA) ADIANTA, PARA BAIXO (OU ESQUERDA) VOLTA.
+            // MANUAL (ESTROFES) E REPERTÓRIO: SETAS NORMAIS -> PARA BAIXO (OU DIREITA) AVANÇA, PARA CIMA (OU ESQUERDA) VOLTA.
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
                 e.preventDefault();
-                if (autoPodeRodar()) apertarSeta(1); else avancarTrecho();
-            } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-                e.preventDefault();
-                if (autoPodeRodar()) apertarSeta(-1); else voltarTrecho();
+                if (autoPodeRodar()) {
+                    apertarSeta(e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : -1);
+                } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                    avancarTrecho();
+                } else {
+                    voltarTrecho();
+                }
             } else if (e.key === 'PageDown') {
                 e.preventDefault();
                 irParaMusica(1);

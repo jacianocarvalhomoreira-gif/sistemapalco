@@ -1,7 +1,7 @@
 {
   "name": "sistema-palco",
   "productName": "Sistema Palco",
-  "version": "1.0.17",
+  "version": "1.0.20",
   "description": "Sistema Palco - Teleprompter para shows",
   "author": "Sistema Palco",
   "main": "main.js",
